@@ -12,6 +12,7 @@ import com.google.firebase.firestore.SetOptions
 import id.sarama.infoboard.JwsAdminActivity
 import id.sarama.infoboard.data.AppStateRepository
 import id.sarama.infoboard.net.DeviceNetwork
+import id.sarama.infoboard.update.AppUpdateManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedOutputStream
@@ -47,6 +48,7 @@ class LocalHttpServer(
     private val downloadKeyManager = DownloadKeyManager()
     private val backupRoutes = BackupRoutes(repository, downloadKeyManager)
     private val bmkgRoutes = BmkgRoutes(context, repository)
+    private val updateRoutes = UpdateRoutes(context)
     private val bmkgAutoSync = BmkgAutoSyncManager(context, repository, executor) { message ->
         lastError = message
     }
@@ -172,6 +174,14 @@ class LocalHttpServer(
 
                 if (method == "POST" && path == "/api/upload-video") {
                     handleVideoUploadStream(client, input, query, declaredBodyBytes)
+                    return
+                }
+                if (method == "POST" && path == "/api/upload-update-apk") {
+                    if (repository.isPinChangeRequired()) {
+                        sendPinChangeRequired(client)
+                        return
+                    }
+                    sendJson(client, 200, updateRoutes.uploadApkStream(input, declaredBodyBytes, query))
                     return
                 }
 
@@ -531,6 +541,22 @@ class LocalHttpServer(
                 if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
                 sendJson(socket, 200, backupRoutes.restoreResponse(body))
             }
+            method == "GET" && path == "/api/update-info" -> {
+                if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
+                sendJson(socket, 200, updateRoutes.info())
+            }
+            method == "POST" && path == "/api/update-check-online" -> {
+                if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
+                sendJson(socket, 200, updateRoutes.checkOnline(body))
+            }
+            method == "POST" && path == "/api/update-install-online" -> {
+                if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
+                sendJson(socket, 200, updateRoutes.installOnline(body))
+            }
+            method == "POST" && path == "/api/update-install-pending" -> {
+                if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
+                sendJson(socket, 200, updateRoutes.installPending())
+            }
             else -> sendJson(socket, 404, JSONObject().put("ok", false).put("error", "Route tidak ditemukan: $method $path"))
         }
     }
@@ -676,6 +702,10 @@ class LocalHttpServer(
             "/api/upload-news-image", "/api/upload-leader-photo", "/api/upload-official-photo" -> IMAGE_UPLOAD_BODY_BYTES
             "/api/upload-video" -> VIDEO_UPLOAD_BODY_BYTES
             "/api/restore" -> RESTORE_BODY_BYTES
+            "/api/upload-update-apk" -> AppUpdateManager.MAX_APK_BYTES
+            "/api/update-check-online",
+            "/api/update-install-online",
+            "/api/update-install-pending" -> SMALL_ACTION_BODY_BYTES
             "/api/sync-bmkg-weather",
             "/api/sync-bmkg-alert",
             "/api/sync-bmkg-earthquake",
@@ -698,6 +728,8 @@ class LocalHttpServer(
             "/api/upload-official-photo",
             "/api/upload-video" -> UPLOAD_SOCKET_TIMEOUT_MS
             "/api/restore" -> RESTORE_SOCKET_TIMEOUT_MS
+            "/api/upload-update-apk",
+            "/api/update-install-online" -> UPDATE_SOCKET_TIMEOUT_MS
             else -> SOCKET_TIMEOUT_MS
         }
     }
@@ -874,6 +906,7 @@ class LocalHttpServer(
         private const val SOCKET_TIMEOUT_MS = 7000
         private const val UPLOAD_SOCKET_TIMEOUT_MS = 120000
         private const val RESTORE_SOCKET_TIMEOUT_MS = 120000
+        private const val UPDATE_SOCKET_TIMEOUT_MS = 180000
         private const val MAX_HEADER_LINE_BYTES = 8192
         private const val NO_BODY_BYTES = 0L
         private const val LOGIN_BODY_BYTES = 8L * 1024L

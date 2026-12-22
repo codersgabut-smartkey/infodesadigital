@@ -1261,7 +1261,10 @@ function renderContent() {
     $('content').innerHTML = renderer();
     bindDynamicButtons();
     bindDirtyTracking();
-    if (activeMenu === 'Sistem & Keamanan') refreshStatus();
+    if (activeMenu === 'Sistem & Keamanan') {
+      refreshStatus();
+      if (typeof refreshUpdateInfo === 'function') refreshUpdateInfo();
+    }
   } catch (error) {
     console.error('Dashboard menu render error:', activeMenu, error);
     $('content').innerHTML = panel('Menu gagal dibuka', 'Ada data atau komponen menu yang belum valid.', `
@@ -2802,6 +2805,26 @@ function renderSystem() {
     <button class="secondary" data-action="restore-file">Restore Backup</button>
   </div>
 
+  <div class="calc-box system-status-card mt-16">
+    <div class="metric"><span>Versi Terpasang</span><strong id="appCurrentVersion">Memuat...</strong></div>
+    <div class="metric"><span>Izin Pasang Update</span><strong id="appInstallPermStatus">Memuat...</strong></div>
+  </div>
+  <div class="file-row compact-file mt-12">
+    <input id="updateApkFile" type="file" accept=".apk,application/vnd.android.package-archive">
+    <button class="primary" data-action="upload-update-apk">Upload &amp; Pasang APK</button>
+    <button id="installPendingApkBtn" class="secondary" data-action="install-pending-apk" style="display:none;">Pasang APK Siap</button>
+  </div>
+  <div class="grid two mt-12">
+    ${field('updateManifestUrl', 'URL Repo GitHub Releases (Tanpa API)', '', 'url', 'https://github.com/codersgabut-smartkey/infodesadigital/releases/latest')}
+    ${field('updateExpectedSha256', 'SHA-256 Opsional (Verifikasi Keamanan)', '', 'text', 'Otomatis jika tersedia di manifest')}
+  </div>
+  <div class="actions" style="margin-top: 8px; align-items: center;">
+    <button class="secondary" data-action="check-online-update">Cek Update Online</button>
+    <button id="installOnlineApkBtn" class="secondary" data-action="install-online-update" disabled>Download &amp; Pasang Online</button>
+    <label style="display:inline-flex; gap:6px; align-items:center; font-size:13px;"><input id="updateAllowDowngrade" type="checkbox"> Izinkan downgrade</label>
+  </div>
+  <div id="appUpdateResult" class="helper-text">Mendukung update offline lewat upload APK lokal maupun online via HTTPS (GitHub Releases / JSON).</div>
+
   <pre class="system-json-status hidden" id="healthRawStatus">${esc(JSON.stringify(h, null, 2))}</pre>
 
   ${renderDeveloperProfile()}
@@ -3845,6 +3868,22 @@ async function handleAction(action, sourceButton = null) {
       state = json.state;
       renderContent();
       toast(json.message || 'Popup sementara dimatikan.');
+    }
+    if (action === 'upload-update-apk') {
+      await uploadUpdateApkFile();
+      return;
+    }
+    if (action === 'check-online-update') {
+      await checkOnlineAppUpdate();
+      return;
+    }
+    if (action === 'install-online-update') {
+      await installOnlineAppUpdate();
+      return;
+    }
+    if (action === 'install-pending-apk') {
+      await installPendingAppUpdate();
+      return;
     }
     await refreshStatus();
   } catch (error) {

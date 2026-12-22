@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val keystoreProps = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use(::load)
 }
 
 android {
@@ -9,11 +16,23 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "id.sarama.infoboard"
+        applicationId = "id.sarama.infodesa"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 7
+        versionName = "1.1.4"
+    }
+
+    signingConfigs {
+        create("release") {
+            val path = keystoreProps.getProperty("storeFile")
+            if (!path.isNullOrBlank()) {
+                storeFile = file(path)
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     compileOptions {
@@ -29,6 +48,10 @@ android {
 
     buildTypes {
         release {
+            val hasReleaseKeystore = !keystoreProps.getProperty("storeFile").isNullOrBlank()
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

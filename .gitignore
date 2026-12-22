@@ -16,6 +16,7 @@ local.properties
 # Signing & Secrets
 *.jks
 *.keystore
+keystore.properties
 app/google-services.json
 
 # OS & Miscellaneous
