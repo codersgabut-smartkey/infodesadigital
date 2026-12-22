@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Papan Informasi Wilayah</title>
+  <link rel="stylesheet" href="/assets/display-screen.css?v=__ASSET_VERSION__">
+</head>
+<body>
+  <main id="stage" aria-label="Papan informasi digital wilayah">
+    <div class="ornament top-left"></div>
+    <div class="ornament top-right"></div>
+
+    <header class="header">
+      <div class="logo-block">
+        <div class="logo-badge"><img id="logoImage" alt="Logo Desa"><span id="logoText">DESA</span></div>
+      </div>
+      <div class="identity">
+        <h1 id="villageName">DESA SUKAMAJU</h1>
+        <p id="regionText">Kecamatan Contoh, Kabupaten Contoh, Provinsi Contoh</p>
+        <p class="slogan" id="sloganText">Bersama Membangun Desa, Menuju Pelayanan yang Transparan</p>
+      </div>
+      <section class="clock-weather-card">
+        <div class="clock-area">
+          <div id="clockText" class="clock-text">00:00:00</div>
+          <div id="dateText" class="date-text">-</div>
+        </div>
+        <div class="vertical-line"></div>
+        <div class="weather-icon" id="weatherIcon"><img src="/assets/icons/weather-cloud.webp" alt="Cuaca"></div>
+        <div class="weather-area">
+          <div id="temperatureText" class="temperature-text">--°C</div>
+          <div id="weatherText" class="weather-text">Menggunakan Cache</div>
+        </div>
+      </section>
+    </header>
+
+    <section class="left-col">
+      <article class="card profile-card">
+        <div class="card-ribbon" id="profileRibbon">PROFIL DESA</div>
+        <div id="profileList" class="profile-list"></div>
+      </article>
+
+      <article class="card news-card">
+        <div class="card-ribbon small" id="newsRibbon">BERITA DESA</div>
+        <div id="newsList" class="news-list"></div>
+      </article>
+    </section>
+
+    <section class="middle-col">
+      <article class="card apb-card" id="apbCard">
+        <div class="card-ribbon wide" id="apbRibbon"><span id="apbRibbonLabel">APBDesa TAHUN</span>&nbsp;<span id="apbYear">2026</span></div>
+        <div class="apb-totals">
+          <div class="total-card income">
+            <div class="total-icon"><img src="/assets/icons/apb-income.webp" alt="Total Pendapatan"></div>
+            <div>
+              <span>TOTAL PENDAPATAN</span>
+              <strong id="totalIncome">Rp. 0</strong>
+            </div>
+          </div>
+          <div class="total-card expense">
+            <div class="total-icon"><img src="/assets/icons/apb-expense.webp" alt="Total Belanja"></div>
+            <div>
+              <span>TOTAL BELANJA</span>
+              <strong id="totalExpense">Rp. 0</strong>
+            </div>
+          </div>
+        </div>
+        <div class="apb-body">
+          <div id="donut" class="donut">
+            <div class="donut-center-badge">
+              <span id="donutLabel" class="donut-tag">REALISASI</span>
+              <strong id="donutCenterPercent" class="donut-percent">0%</strong>
+              <span id="donutYear" class="donut-year">APBDesa</span>
+            </div>
+          </div>
+          <div id="expenseList" class="expense-list"></div>
+        </div>
+        <div id="apbSource" class="source-text">Sumber: -</div>
+      </article>
+
+      <article class="card apb-card video-promo-card" id="videoPromoCard" hidden>
+        <div class="card-ribbon wide" id="videoPromoRibbon">VIDEO PROMOSI & POTENSI WILAYAH</div>
+        <div class="video-promo-body" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#000;">
+          <video id="promoVideoPlayer" playsinline muted preload="auto" style="width:100%; height:100%; object-fit:cover;"></video>
+          <iframe id="promoYouTubePlayer" style="width:100%; height:100%; border:none; display:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+      </article>
+
+      <article class="card program-card">
+        <div class="card-ribbon small" id="programRibbon">PROGRAM UNGGULAN</div>
+        <div id="programList" class="program-list"></div>
+      </article>
+
+      <article class="card contact-card">
+        <div class="card-ribbon small">KONTAK KAMI</div>
+        <div class="contact-grid">
+          <div id="contactLeft" class="contact-left"></div>
+          <div id="contactMiddle" class="contact-middle"></div>
+          <div class="qr-box">
+            <div id="qrCanvas" class="qr-canvas" role="img" aria-label="QR Code Kanal Informasi Wilayah"></div>
+            <span id="qrText">Scan QR Code</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="right-col">
+      <article class="card announce-card">
+        <div class="card-ribbon small">PENGUMUMAN</div>
+        <div id="announcementList" class="announcement-list"></div>
+      </article>
+
+      <article class="card service-card">
+        <div class="card-ribbon small" id="serviceRibbon">LAYANAN DESA</div>
+        <div id="serviceList" class="service-list"></div>
+        <div class="service-footer" id="serviceFooter">Melayani dengan cepat, mudah, dan transparan</div>
+      </article>
+    </section>
+
+    <aside id="weatherAlertPopup" class="weather-alert-popup" aria-label="Peringatan dini cuaca BMKG" hidden></aside>
+    <aside id="earthquakePopup" class="earthquake-popup" aria-label="Popup gempa BMKG" hidden></aside>
+    <aside id="leaderPopup" class="leader-popup" aria-label="Pesan Pimpinan Wilayah" hidden></aside>
+    <aside id="officialPopup" class="leader-popup official-popup" aria-label="Pesan Aparatur atau Pegawai" hidden></aside>
+
+    <aside id="ipQrPopup" class="ip-qr-popup" aria-label="QR Code IP Address Dashboard" hidden>
+      <div class="ip-qr-panel">
+        <button id="ipQrClose" class="ip-qr-close" type="button" aria-label="Tutup QR Dashboard"><img src="/assets/icons/ui-close.webp" alt="Tutup"></button>
+        <div class="ip-qr-badge">SERVER LOKAL AKTIF</div>
+        <div class="ip-qr-title">DASHBOARD ADMIN</div>
+        <div id="ipQrCanvas" class="ip-qr-canvas" role="img" aria-label="QR Code IP Address"></div>
+        <div id="ipQrUrl" class="ip-qr-url">http://127.0.0.1:8080</div>
+        <div class="ip-qr-help">Scan QR dengan HP pada jaringan Wi-Fi yang sama</div>
+      </div>
+    </aside>
+
+    <footer class="footer">
+      <div class="footer-title" id="footerTitle">INFORMASI</div>
+      <div class="ticker-wrap"><div id="runningText" class="running-text">Pemerintah wilayah berkomitmen menghadirkan informasi yang transparan, akurat, dan mudah diakses masyarakat.</div></div>
+      <div id="connectionStatus" class="connection-status">Menggunakan Cache</div>
+    </footer>
+
+    <audio id="alertSoundEarthquake" src="/assets/alert-earthquake.mp3" loop preload="auto"></audio>
+    <audio id="alertSoundWeather" src="/assets/alert-weather.mp3" preload="auto"></audio>
+  </main>
+  <script src="/assets/lib/qrcode.min.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/display-apb-screen.js?v=__ASSET_VERSION__"></script>
+  
+  <script src="/assets/display-profile-screen.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/display-contact-screen.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/display-services-screen.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/display-qr-screen.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/display-screen.js?v=__ASSET_VERSION__"></script>
+</body>
+</html>

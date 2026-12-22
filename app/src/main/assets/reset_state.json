@@ -1,0 +1,230 @@
+{
+  "identity": {
+    "villageName": "",
+    "district": "",
+    "regency": "",
+    "province": "",
+    "slogan": "",
+    "logoText": "",
+    "logoImage": "/assets/logo-default.svg",
+    "regionName": "",
+    "regionType": "",
+    "regionCode": "",
+    "postalCode": "",
+    "officeAddress": "",
+    "areaSize": "",
+    "population": "",
+    "families": "",
+    "leaderName": "",
+    "leaderTitle": "",
+    "secretaryName": "",
+    "secretaryTitle": "",
+    "subtitle": "",
+    "provinceCode": "",
+    "regencyCode": "",
+    "cityCode": "",
+    "districtCode": "",
+    "villageCode": "",
+    "malePopulation": "",
+    "femalePopulation": "",
+    "hamlets": "",
+    "rwCount": "",
+    "rtCount": "",
+    "institutions": ""
+  },
+  "apbdesa": {
+    "year": "",
+    "source": "",
+    "incomes": [],
+    "expenses": []
+  },
+  "announcements": [],
+  "news": [],
+  "programs": [],
+  "potensi": [],
+  "services": [],
+  "contact": {
+    "phone": "",
+    "mobile": "",
+    "email": "",
+    "website": "",
+    "socialMedia": "",
+    "address": "",
+    "qrText": "",
+    "qrValue": ""
+  },
+  "weather": {
+    "temperature": "",
+    "condition": "Masukkan kode ADM4 BMKG",
+    "iconText": "",
+    "source": "bmkg",
+    "lastSync": 0,
+    "status": "Menunggu kode ADM4 desa/kelurahan",
+    "humidity": "",
+    "wind": "",
+    "sourceLabel": "Sumber: BMKG",
+    "bmkgLocalDatetime": ""
+  },
+  "clock": {
+    "timezone": "Asia/Jakarta",
+    "dateLocale": "id-ID",
+    "timeCorrectionMs": 0,
+    "timeCorrectionSource": "none",
+    "timeCorrectionUpdatedAt": 0
+  },
+  "footer": {
+    "title": "INFORMASI",
+    "runningText": "",
+    "runningTexts": [
+      ""
+    ]
+  },
+  "display": {
+    "refreshIntervalMs": 3000,
+    "slideIntervalMs": 6500,
+    "motionMode": "normal",
+    "ipQrPopupMs": 30000,
+    "visualTheme": "premium_green_gold",
+    "visualThemeName": "Premium Hijau Gold",
+    "runningTextBatchSize": 8,
+    "runningTextSpeedSeconds": 45
+  },
+  "sync": {
+    "bmkgLastAutoSync": 0,
+    "bmkgStatus": "Kode ADM4 BMKG belum disetel.",
+    "bmkgLastError": "",
+    "bmkgLastAttempt": 0,
+    "deviceTimeStatus": "Mengikuti jam perangkat Android/TV",
+    "bmkgSchedulerStatus": "Scheduler mandiri aktif saat server lokal hidup"
+  },
+  "system": {
+    "deviceName": "Papan Informasi Desa",
+    "adminPin": "1234",
+    "bmkgRuntimePatchVersion": 16,
+    "mustChangePin": true,
+    "leaderPopupDefaultPositionVersion": 1
+  },
+  "leaderPopup": {
+    "enabled": false,
+    "name": "",
+    "title": "",
+    "message": "",
+    "photoUrl": "/assets/kades-default.webp",
+    "position": "left",
+    "showMs": 0,
+    "cyclePauseMs": 0,
+    "intervalMs": 0
+  },
+  "bmkg": {
+    "enabled": true,
+    "adm4": "0",
+    "intervalMinutes": 1,
+    "weatherEnabled": true,
+    "warningEnabled": true,
+    "warningKeyword": "",
+    "warningUrl": "https://www.bmkg.go.id/alerts/nowcast/id",
+    "earthquakeUrl": "https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json",
+    "popup": {
+      "minMagnitude": 4.0,
+      "maxDistanceKm": 500,
+      "maxAgeHours": 6,
+      "showTsunami": true,
+      "showFelt": true
+    },
+    "earthquakeSourcePriority": [
+      "autogempa",
+      "webrealtime",
+      "gempadirasakan",
+      "gempaterkini"
+    ],
+    "warningMode": "local",
+    "earthquakeMode": "realtime"
+  },
+  "weatherAlert": {
+    "enabled": true,
+    "active": false,
+    "title": "",
+    "text": "",
+    "area": "",
+    "validUntil": "",
+    "source": "BMKG",
+    "lastSync": 0,
+    "status": "Belum sinkron",
+    "testUntil": 0,
+    "testMode": false,
+    "popupUntil": 0,
+    "popupSignature": "",
+    "dismissedSignature": ""
+  },
+  "earthquake": {
+    "source": "BMKG",
+    "date": "",
+    "time": "",
+    "dateTime": "",
+    "magnitude": "",
+    "depth": "",
+    "region": "",
+    "potential": "",
+    "felt": "",
+    "coordinates": "",
+    "shakemap": "",
+    "lastSync": 0,
+    "status": "Belum sinkron",
+    "fingerprint": "",
+    "dataSource": ""
+  },
+  "earthquakePopup": {
+    "enabled": true,
+    "minMagnitude": 4.0,
+    "showFelt": true,
+    "showTsunami": true,
+    "maxAgeHours": 6,
+    "showMs": 30000,
+    "testUntil": 0,
+    "manualUntil": 0,
+    "maxDistanceKm": 500,
+    "forceShow": false,
+    "sourceLabel": "BMKG",
+    "active": false,
+    "visible": false,
+    "activeUntil": 0,
+    "lastAutoEventId": "",
+    "manualRequestId": 0,
+    "showReason": ""
+  },
+  "earthquakeTest": {},
+  "profileStats": [],
+  "jwsBroadcast": {
+    "endpointUrl": "",
+    "writeToken": "",
+    "active": false,
+    "title": "PENGUMUMAN DESA",
+    "message": "",
+    "level": "important",
+    "targets": "ALL",
+    "durationSeconds": 45,
+    "popupDelay": 60,
+    "timeRanges": [
+      {
+        "startTime": "04:30",
+        "endTime": "06:00"
+      },
+      {
+        "startTime": "11:30",
+        "endTime": "13:00"
+      }
+    ],
+    "startsAt": "",
+    "expiresAt": "",
+    "imageUrl": ""
+  },
+  "officialPopup": {
+    "enabled": false,
+    "title": "APARATUR DESA",
+    "position": "right",
+    "showMs": 0,
+    "intervalMs": 0,
+    "cyclePauseMs": 0,
+    "items": []
+  }
+}

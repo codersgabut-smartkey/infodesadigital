@@ -1,0 +1,431 @@
+{
+  "identity": {
+    "villageName": "Nama Desa",
+    "district": "Nama Kecamatan",
+    "regency": "Nama Kabupaten/Kota",
+    "province": "Nama Provinsi",
+    "slogan": "Slogan wilayah ditulis di sini",
+    "logoText": "DESA",
+    "logoImage": "/assets/logo-default.svg",
+    "regionName": "Nama Desa",
+    "regionType": "Desa",
+    "regionCode": "",
+    "postalCode": "",
+    "officeAddress": "Alamat kantor desa",
+    "areaSize": "420",
+    "population": "8520",
+    "families": "2350",
+    "leaderName": "",
+    "leaderTitle": "",
+    "secretaryName": "",
+    "secretaryTitle": "",
+    "subtitle": "Informasi wilayah untuk masyarakat",
+    "provinceCode": "",
+    "regencyCode": "",
+    "cityCode": "",
+    "districtCode": "",
+    "villageCode": "",
+    "malePopulation": "4300",
+    "femalePopulation": "4220",
+    "hamlets": "5",
+    "rwCount": "12",
+    "rtCount": "45",
+    "institutions": "7",
+    "city": "Nama Kabupaten/Kota"
+  },
+  "apbdesa": {
+    "year": "2026",
+    "source": "Perdes APBDesa Tahun 2026",
+    "incomes": [
+      {
+        "label": "Pendapatan Asli Desa",
+        "amount": 150000000
+      },
+      {
+        "label": "Dana Desa",
+        "amount": 950000000
+      },
+      {
+        "label": "Alokasi Dana Desa",
+        "amount": 650000000
+      }
+    ],
+    "expenses": [
+      {
+        "category": "Penyelenggaraan Pemerintahan Desa",
+        "amount": 520000000
+      },
+      {
+        "category": "Pembangunan Desa",
+        "amount": 710000000
+      },
+      {
+        "category": "Pembinaan Kemasyarakatan",
+        "amount": 190000000
+      },
+      {
+        "category": "Pemberdayaan Masyarakat",
+        "amount": 230000000
+      },
+      {
+        "category": "Penanggulangan Bencana dan Darurat",
+        "amount": 100000000
+      }
+    ]
+  },
+  "announcements": [
+    {
+      "dateIso": "",
+      "title": "Jadwal Pelayanan Desa",
+      "text": "Pelayanan administrasi dibuka pada hari kerja sesuai jam layanan yang berlaku."
+    },
+    {
+      "dateIso": "",
+      "title": "Pengumuman Kegiatan Warga",
+      "text": "Warga diimbau mengikuti kegiatan lingkungan dan menjaga ketertiban bersama."
+    }
+  ],
+  "news": [
+    {
+      "dateIso": "",
+      "date": "",
+      "title": "Musyawarah Perencanaan Wilayah",
+      "text": "Pemerintah setempat melaksanakan musyawarah bersama masyarakat untuk membahas prioritas kegiatan.",
+      "imageLabel": "Kegiatan Wilayah",
+      "imageUrl": "/assets/news-default.webp"
+    },
+    {
+      "dateIso": "",
+      "date": "",
+      "title": "Pelayanan Publik Digital",
+      "text": "Informasi layanan ditampilkan secara berkala agar masyarakat lebih mudah memperoleh pengumuman resmi.",
+      "imageLabel": "Informasi Publik",
+      "imageUrl": "/assets/news-default.webp"
+    }
+  ],
+  "programs": [
+    {
+      "title": "Desa Cerdas",
+      "text": "Literasi, pendidikan, dan informasi digital untuk masyarakat."
+    },
+    {
+      "title": "Desa Sehat",
+      "text": "Gerakan hidup bersih, posyandu, dan lingkungan sehat."
+    },
+    {
+      "title": "Desa Mandiri",
+      "text": "Penguatan ekonomi lokal, UMKM, dan ketahanan pangan."
+    },
+    {
+      "title": "Desa Lestari",
+      "text": "Pelestarian lingkungan dan pengelolaan sampah berkelanjutan."
+    }
+  ],
+  "potensi": [
+    {
+      "title": "Pertanian & Perkebunan",
+      "text": "Hasil panen komoditas unggulan dan perkebunan masyarakat."
+    },
+    {
+      "title": "Wisata & Budaya",
+      "text": "Destinasi ekowisata alam dan seni tradisi lokal."
+    },
+    {
+      "title": "UMKM & Produksi",
+      "text": "Produk olahan pangan lokal dan kerajinan masyarakat."
+    },
+    {
+      "title": "Peternakan & Perikanan",
+      "text": "Budidaya perikanan darat dan kelompok ternak produktif."
+    }
+  ],
+  "services": [
+    {
+      "title": "Surat Pengantar"
+    },
+    {
+      "title": "KTP / KK"
+    },
+    {
+      "title": "Surat Kelahiran"
+    },
+    {
+      "title": "Surat Kematian"
+    },
+    {
+      "title": "Surat Usaha"
+    },
+    {
+      "title": "Layanan Lainnya"
+    }
+  ],
+  "contact": {
+    "phone": "",
+    "mobile": "08xx xxxx xxxx",
+    "email": "info@domain-desa.id",
+    "website": "www.domain-desa.id",
+    "socialMedia": "@mediaresmi",
+    "address": "Alamat kantor desa",
+    "qrText": "Scan QR Code",
+    "qrValue": "www.domain-desa.id"
+  },
+  "weather": {
+    "temperature": "",
+    "condition": "Masukkan kode ADM4 BMKG",
+    "iconText": "",
+    "source": "bmkg",
+    "lastSync": 0,
+    "status": "Menunggu kode ADM4 desa/kelurahan",
+    "humidity": "",
+    "wind": "",
+    "sourceLabel": "Sumber: BMKG",
+    "bmkgLocalDatetime": ""
+  },
+  "clock": {
+    "timezone": "Asia/Jakarta",
+    "dateLocale": "id-ID",
+    "timeCorrectionMs": 0,
+    "timeCorrectionSource": "none",
+    "timeCorrectionUpdatedAt": 0
+  },
+  "footer": {
+    "title": "INFORMASI",
+    "runningText": "Sistem informasi digital menampilkan jadwal, pengumuman, dan layanan secara berkala.",
+    "runningTexts": [
+      "Sistem informasi digital menampilkan jadwal, pengumuman, dan layanan secara berkala.",
+      "Pelayanan publik dilaksanakan secara responsif, transparan, dan tertib administrasi.",
+      "Jaga kebersihan lingkungan dan ikuti informasi resmi dari kanal pemerintah setempat."
+    ]
+  },
+  "display": {
+    "refreshIntervalMs": 3000,
+    "slideIntervalMs": 6500,
+    "motionMode": "normal",
+    "ipQrPopupMs": 30000,
+    "visualTheme": "premium_green_gold",
+    "visualThemeName": "Premium Hijau Gold",
+    "runningTextBatchSize": 8,
+    "runningTextSpeedSeconds": 45
+  },
+  "sync": {
+    "bmkgLastAutoSync": 0,
+    "bmkgStatus": "Kode ADM4 BMKG belum disetel.",
+    "bmkgLastError": "",
+    "bmkgLastAttempt": 0,
+    "deviceTimeStatus": "Mengikuti jam perangkat Android/TV",
+    "bmkgSchedulerStatus": "Scheduler mandiri aktif saat server lokal hidup"
+  },
+  "system": {
+    "deviceName": "Papan Informasi Desa",
+    "adminPin": "1234",
+    "bmkgRuntimePatchVersion": 16,
+    "mustChangePin": true,
+    "leaderPopupDefaultPositionVersion": 1,
+    "placeholderDemoInitialState": true
+  },
+  "leaderPopup": {
+    "enabled": false,
+    "name": "",
+    "title": "",
+    "message": "Informasi layanan publik ditampilkan secara berkala untuk masyarakat.",
+    "photoUrl": "/assets/kades-default.webp",
+    "position": "left",
+    "showMs": 0,
+    "cyclePauseMs": 0,
+    "intervalMs": 0
+  },
+  "bmkg": {
+    "enabled": true,
+    "adm4": "0",
+    "intervalMinutes": 1,
+    "weatherEnabled": true,
+    "warningEnabled": true,
+    "warningKeyword": "",
+    "warningUrl": "https://www.bmkg.go.id/alerts/nowcast/id",
+    "earthquakeUrl": "https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json",
+    "popup": {
+      "minMagnitude": 4.0,
+      "maxDistanceKm": 500,
+      "maxAgeHours": 6,
+      "showTsunami": true,
+      "showFelt": true
+    },
+    "earthquakeSourcePriority": [
+      "autogempa",
+      "webrealtime",
+      "gempadirasakan",
+      "gempaterkini"
+    ],
+    "warningMode": "local",
+    "earthquakeMode": "realtime"
+  },
+  "weatherAlert": {
+    "enabled": true,
+    "active": false,
+    "title": "",
+    "text": "",
+    "area": "",
+    "validUntil": "",
+    "source": "BMKG",
+    "lastSync": 0,
+    "status": "Belum sinkron",
+    "testUntil": 0,
+    "testMode": false,
+    "popupUntil": 0,
+    "popupSignature": "",
+    "dismissedSignature": ""
+  },
+  "earthquake": {
+    "source": "BMKG",
+    "date": "",
+    "time": "",
+    "dateTime": "",
+    "magnitude": "",
+    "depth": "",
+    "region": "",
+    "potential": "",
+    "felt": "",
+    "coordinates": "",
+    "shakemap": "",
+    "lastSync": 0,
+    "status": "Belum sinkron",
+    "fingerprint": "",
+    "dataSource": ""
+  },
+  "earthquakePopup": {
+    "enabled": true,
+    "minMagnitude": 4.0,
+    "showFelt": true,
+    "showTsunami": true,
+    "maxAgeHours": 6,
+    "showMs": 30000,
+    "testUntil": 0,
+    "manualUntil": 0,
+    "maxDistanceKm": 500,
+    "forceShow": false,
+    "sourceLabel": "BMKG",
+    "active": false,
+    "visible": false,
+    "activeUntil": 0,
+    "lastAutoEventId": "",
+    "manualRequestId": 0,
+    "showReason": ""
+  },
+  "earthquakeTest": {},
+  "profileStats": [
+    {
+      "label": "Wilayah Administratif",
+      "value": "Nama Kecamatan, Nama Kabupaten/Kota, Nama Provinsi",
+      "suffix": "",
+      "placeholder": "Contoh: Kecamatan, Kabupaten/Kota, Provinsi"
+    },
+    {
+      "label": "Alamat Kantor",
+      "value": "Alamat kantor desa",
+      "suffix": "",
+      "placeholder": "Contoh: alamat kantor desa"
+    },
+    {
+      "label": "Luas Wilayah",
+      "value": "420",
+      "suffix": "Ha",
+      "placeholder": "Contoh: 420"
+    },
+    {
+      "label": "Jumlah Penduduk",
+      "value": "8520",
+      "suffix": "Jiwa",
+      "placeholder": "Contoh: 8520"
+    },
+    {
+      "label": "Kepala Keluarga",
+      "value": "2350",
+      "suffix": "KK",
+      "placeholder": "Contoh: 2350"
+    },
+    {
+      "label": "Laki-laki",
+      "value": "4300",
+      "suffix": "Jiwa",
+      "placeholder": "Contoh: 4300"
+    },
+    {
+      "label": "Perempuan",
+      "value": "4220",
+      "suffix": "Jiwa",
+      "placeholder": "Contoh: 4220"
+    },
+    {
+      "label": "Dusun/Lingkungan",
+      "value": "5",
+      "suffix": "Dusun/Lingkungan",
+      "placeholder": "Contoh: 5"
+    },
+    {
+      "label": "RW",
+      "value": "12",
+      "suffix": "RW",
+      "placeholder": "Contoh: 12"
+    },
+    {
+      "label": "RT",
+      "value": "45",
+      "suffix": "RT",
+      "placeholder": "Contoh: 45"
+    },
+    {
+      "label": "Lembaga Desa",
+      "value": "7",
+      "suffix": "Lembaga",
+      "placeholder": "Contoh: 7"
+    }
+  ],
+  "jwsBroadcast": {
+    "endpointUrl": "",
+    "writeToken": "",
+    "active": false,
+    "title": "PENGUMUMAN DESA",
+    "message": "Contoh isi pengumuman broadcast yang tampil di layar TV.",
+    "level": "important",
+    "targets": "ALL",
+    "durationSeconds": 45,
+    "popupDelay": 60,
+    "timeRanges": [
+      {
+        "startTime": "04:30",
+        "endTime": "06:00"
+      },
+      {
+        "startTime": "11:30",
+        "endTime": "13:00"
+      }
+    ],
+    "startsAt": "",
+    "expiresAt": "",
+    "imageUrl": "/assets/kades-default.webp"
+  },
+  "officialPopup": {
+    "enabled": false,
+    "title": "APARATUR / PETUGAS",
+    "position": "right",
+    "showMs": 0,
+    "intervalMs": 0,
+    "cyclePauseMs": 0,
+    "items": [
+      {
+        "enabled": true,
+        "name": "Nama Aparatur",
+        "title": "Sekretaris Desa",
+        "message": "Informasi layanan diberikan sesuai jadwal dan ketentuan yang berlaku.",
+        "photoUrl": "/assets/kades-default.webp"
+      },
+      {
+        "enabled": true,
+        "name": "Nama Petugas",
+        "title": "Kaur Pelayanan",
+        "message": "Informasi layanan diberikan sesuai jadwal dan ketentuan yang berlaku.",
+        "photoUrl": "/assets/kades-default.webp"
+      }
+    ]
+  }
+}

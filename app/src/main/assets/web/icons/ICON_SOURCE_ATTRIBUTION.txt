@@ -1,0 +1,6 @@
+Icon set regenerated locally for Info Desa Digital.
+Source family/reference: Font Awesome Free / Font Awesome 4.x glyph set.
+Upstream: https://fontawesome.com and https://github.com/FortAwesome/Font-Awesome
+License summary: Font Awesome Free font files are under SIL OFL 1.1; code under MIT.
+These local rasterized icons were created to replace previous bundled icons and are stored locally for offline use.
+Popup photo assets are intentionally excluded from this replacement.
