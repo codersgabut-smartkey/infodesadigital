@@ -931,8 +931,7 @@ body.motion-lite .leader-popup, body.motion-lite .weather-alert-popup, body.moti
 body.motion-lite .slide-enter,
 body.motion-lite .slide-enter.is-active,
 body.motion-lite .slide-leave { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
-body.motion-lite .typewriter-number::after,
-body.motion-lite .expense-slide-card { animation: none !important; }
+body.motion-lite .typewriter-number::after { animation: none !important; }
 body.motion-lite .leader-popup,
 body.motion-lite .weather-alert-popup,
 body.motion-lite .earthquake-popup { filter: none !important; }

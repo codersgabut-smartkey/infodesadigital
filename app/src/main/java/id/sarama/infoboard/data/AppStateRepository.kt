@@ -88,7 +88,14 @@ class AppStateRepository(private val context: Context) {
         val system = json.optJSONObject("system") ?: JSONObject().also { json.put("system", it) }
         val salt = system.optString("adminPinSalt", "")
         val hash = system.optString("adminPinHash", "")
-        if (salt.isNotBlank() && hash.isNotBlank()) return PinSecurity.slowEquals(hash, PinSecurity.hashPin(pin, salt))
+        if (salt.isNotBlank() && hash.isNotBlank()) {
+            val ok = PinSecurity.verifyPin(pin, salt, hash)
+            if (ok && PinSecurity.isLegacyHash(hash)) {
+                PinSecurity.setPinHash(system, pin, pinRandom)
+                saveStateAtomic(json)
+            }
+            return ok
+        }
 
         val legacy = system.optString("adminPin", DEFAULT_PIN).ifBlank { DEFAULT_PIN }
         val ok = pin == legacy

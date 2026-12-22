@@ -65,7 +65,7 @@ function setApbTypewriterNumber(id, targetText, options = {}) {
   const element = $(id);
   if (!element) return;
   const target = String(targetText || 'Rp. 0');
-  if (isMotionOff() || isMotionLite()) {
+  if (isMotionOff()) {
     delete apbTypewriterState[id];
     element.textContent = target;
     return;
@@ -137,7 +137,7 @@ function setApbPercentCounter(id, targetPercent, options = {}) {
   const element = $(id);
   if (!element) return;
   const target = Math.max(0, Math.min(100, Number(targetPercent || 0)));
-  if (isMotionOff() || isMotionLite()) {
+  if (isMotionOff()) {
     delete apbPercentState[id];
     element.textContent = Math.round(target) + '%';
     return;
@@ -262,7 +262,7 @@ function setApbDonutProgress(targetPercent, color, options = {}) {
   const target = Math.max(0, Math.min(100, Number(targetPercent || 0)));
   const fillColor = color || '#d00000';
   const segments = Array.isArray(options.segments) ? options.segments : [];
-  if (isMotionOff() || isMotionLite()) {
+  if (isMotionOff()) {
     apbDonutState = null;
     paintApbDonut(target, fillColor, segments);
     return;
