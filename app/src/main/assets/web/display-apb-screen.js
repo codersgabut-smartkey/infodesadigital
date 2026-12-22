@@ -1,5 +1,5 @@
-var apbCountState = {};
-var apbCountRaf = null;
+var apbTypewriterState = {};
+var apbTypewriterTimer = null;
 var apbPercentState = {};
 var apbPercentRaf = null;
 var apbDonutState = null;
@@ -14,7 +14,7 @@ function resetApbRenderCaches() {
   lastExpenseDataKey = '';
   lastExpenseSlideKey = '';
   lastApbDonutTotalKey = '';
-  apbCountState = {};
+  apbTypewriterState = {};
   apbPercentState = {};
   apbDonutState = null;
 }
@@ -54,9 +54,9 @@ function applyMotionMode(data) {
   document.body.classList.add(['normal', 'lite', 'off'].includes(mode) ? `motion-${mode}` : 'motion-normal');
 }
 
-function startApbCountTimer() {
-  if (apbCountRaf) return;
-  apbCountRaf = requestAnimationFrame(tickApbCountNumbers);
+function startApbTypewriterTimer() {
+  if (apbTypewriterTimer) return;
+  apbTypewriterTimer = setInterval(tickApbTypewriterNumbers, 75);
 }
 
 function setApbTypewriterNumber(id, targetTextOrValue, options = {}) {
@@ -65,63 +65,74 @@ function setApbTypewriterNumber(id, targetTextOrValue, options = {}) {
   const targetNum = typeof targetTextOrValue === 'number'
     ? Math.round(targetTextOrValue)
     : numVal(targetTextOrValue);
-  const formatted = formatRp(targetNum);
+  const target = formatRp(targetNum);
 
   if (isMotionOff()) {
-    delete apbCountState[id];
-    element.textContent = formatted;
+    delete apbTypewriterState[id];
+    element.classList.remove('typewriter-number');
+    element.textContent = target;
     return;
   }
 
+  const prefix = target.startsWith('Rp. ') ? 'Rp. ' : '';
   const restart = options.restart === true;
-  element.classList.add('apb-number-anim');
-  element.dataset.targetValue = String(targetNum);
+  element.classList.add('typewriter-number');
+  element.dataset.typewriterTarget = target;
 
-  const current = apbCountState[id];
-  if (!restart && current && current.target === targetNum) {
-    element.textContent = formatRp(current.value ?? targetNum);
-    if (current.phase !== 'done') startApbCountTimer();
+  const current = apbTypewriterState[id];
+  if (!restart && current && current.target === target) {
+    const minIndex = prefix.length || 1;
+    const safeIndex = Math.max(minIndex, Math.min(target.length, current.index || minIndex));
+    element.textContent = current.phase === 'hold' ? target : target.slice(0, safeIndex);
+    startApbTypewriterTimer();
     return;
   }
 
-  apbCountState[id] = {
-    target: targetNum,
-    value: 0,
-    startAt: Date.now(),
-    duration: isMotionLite() ? 900 : 1400,
-    phase: 'counting'
+  apbTypewriterState[id] = {
+    target,
+    prefix,
+    index: prefix.length,
+    phase: 'typing',
+    holdUntil: 0
   };
-  element.textContent = formatRp(0);
-  startApbCountTimer();
+  element.textContent = prefix || target.slice(0, 1);
+  startApbTypewriterTimer();
 }
 
-function tickApbCountNumbers() {
-  apbCountRaf = null;
+function tickApbTypewriterNumbers() {
   const now = Date.now();
-  let active = false;
-  Object.keys(apbCountState).forEach(id => {
-    const item = apbCountState[id];
+  Object.keys(apbTypewriterState).forEach(id => {
+    const item = apbTypewriterState[id];
     const element = $(id);
     if (!item || !element) {
-      delete apbCountState[id];
+      delete apbTypewriterState[id];
       return;
     }
-    if (item.phase === 'done') {
-      element.textContent = formatRp(item.target);
+    const target = item.target || 'Rp. 0';
+    const prefix = item.prefix || (target.startsWith('Rp. ') ? 'Rp. ' : '');
+
+    if (item.phase === 'hold') {
+      if (isMotionLite()) return;
+      if (now < item.holdUntil) return;
+      item.phase = 'reset';
+    }
+
+    if (item.phase === 'reset') {
+      item.index = prefix.length;
+      element.textContent = prefix || target.slice(0, 1);
+      item.phase = 'typing';
       return;
     }
-    active = true;
-    const progress = clamp01((now - item.startAt) / item.duration);
-    const eased = easeOutQuart(progress);
-    item.value = Math.round(item.target * eased);
-    element.textContent = formatRp(item.value);
-    if (progress >= 1) {
-      item.value = item.target;
-      item.phase = 'done';
-      element.textContent = formatRp(item.target);
+
+    item.index = Math.min(target.length, item.index + (isMotionLite() ? 2 : 1));
+    element.textContent = target.slice(0, item.index);
+
+    if (item.index >= target.length) {
+      element.textContent = target;
+      item.phase = 'hold';
+      item.holdUntil = now + (isMotionLite() ? 6000 : 2200);
     }
   });
-  if (active) apbCountRaf = requestAnimationFrame(tickApbCountNumbers);
 }
 
 function startApbPercentTimer() {
@@ -387,7 +398,7 @@ function renderApb(apb) {
       lastExpenseRenderKey = 'empty';
       lastExpenseDataKey = '';
       lastExpenseSlideKey = '';
-      Object.keys(apbCountState).filter(key => key.startsWith('expenseRp')).forEach(key => delete apbCountState[key]);
+      Object.keys(apbTypewriterState).filter(key => key.startsWith('expenseRp')).forEach(key => delete apbTypewriterState[key]);
       Object.keys(apbPercentState).filter(key => key.startsWith('expensePercent')).forEach(key => delete apbPercentState[key]);
       $('expenseList').innerHTML = '<div class="expense-empty">Belum ada rincian belanja.</div>';
     }
@@ -401,7 +412,7 @@ function renderApb(apb) {
     lastExpenseDataKey = expenseDataKey;
     lastExpenseSlideKey = expenseSlideKey;
     lastExpenseRenderKey = expenseSlideKey;
-    Object.keys(apbCountState).filter(key => key.startsWith('expenseRp')).forEach(key => delete apbCountState[key]);
+    Object.keys(apbTypewriterState).filter(key => key.startsWith('expenseRp')).forEach(key => delete apbTypewriterState[key]);
     Object.keys(apbPercentState).filter(key => key.startsWith('expensePercent')).forEach(key => delete apbPercentState[key]);
     const dots = typeof slideDotsHtml === 'function' ? slideDotsHtml(shownExpenses.length, activeIndex) : '';
     $('expenseList').innerHTML = `

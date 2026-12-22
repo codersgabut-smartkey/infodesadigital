@@ -1,27 +1,22 @@
 
 const menuGroups = [
-  { title: 'Data Utama', items: ['Profil Desa / Kelurahan', 'Statistik Wilayah', 'APBDesa'] },
-  { title: 'Informasi Publik', items: ['Pengumuman', 'Broadcast JWS Masjid', 'Berita Desa', 'Program Unggulan', 'Layanan Desa'] },
-  { title: 'Kontak & Layar', items: ['Kontak Kami', 'Running Text / Footer', 'Popup Pimpinan', 'Popup Aparatur/Pegawai'] },
-  { title: 'BMKG & Sistem', items: ['BMKG Cuaca & Gempa', 'Kesehatan Sistem', 'Sistem'] }
+  { title: 'Harian', items: ['Pengumuman', 'Berita Desa', 'APBDesa', 'Layanan Desa'] },
+  { title: 'Konten & Tampilan', items: ['Profil Wilayah', 'Program Unggulan', 'Kontak & Running Text', 'Popup Aparatur'] },
+  { title: 'Integrasi & Sistem', items: ['BMKG Cuaca & Gempa', 'Broadcast JWS Masjid', 'Sistem & Update'] }
 ];
 const menus = menuGroups.flatMap(group => group.items);
 const menuMeta = {
-  'Profil Desa / Kelurahan': 'Identitas wilayah, pemerintahan, pimpinan, dan tampilan.',
-  'Statistik Wilayah': 'Sumber tunggal data wilayah yang tampil di layar.',
-  'APBDesa': 'Pendapatan, belanja, dan persentase otomatis.',
   'Pengumuman': 'Informasi singkat untuk warga.',
-  'Broadcast JWS Masjid': 'Kirim pengumuman fullscreen ke TV JWS masjid lewat Apps Script.',
   'Berita Desa': 'Berita dengan foto lokal.',
-  'Program Unggulan': 'Program prioritas desa.',
+  'APBDesa': 'Pendapatan, belanja, dan persentase otomatis.',
   'Layanan Desa': 'Daftar layanan utama.',
-  'Kontak Kami': 'Kontak, alamat, dan QR.',
-  'Running Text / Footer': 'Teks berjalan bawah.',
-  'Popup Pimpinan': 'Foto dan pesan pimpinan wilayah.',
-  'Popup Aparatur/Pegawai': 'Foto dan pesan aparatur atau pegawai wilayah.',
+  'Profil Wilayah': 'Identitas desa/kelurahan dan statistik wilayah.',
+  'Program Unggulan': 'Program prioritas desa.',
+  'Kontak & Running Text': 'Kontak, QR code, dan teks berjalan bawah.',
+  'Popup Aparatur': 'Foto dan pesan pimpinan serta aparatur/pegawai.',
   'BMKG Cuaca & Gempa': 'Cuaca dan gempa BMKG.',
-  'Kesehatan Sistem': 'Status server lokal, aset, backup, BMKG, dan tes cepat.',
-  'Sistem': 'Tema, keamanan, backup, dan reset.'
+  'Broadcast JWS Masjid': 'Kirim pengumuman fullscreen ke TV JWS masjid lewat Apps Script.',
+  'Sistem & Update': 'Tema, keamanan, kesehatan sistem, backup, dan update APK.'
 };
 let state = null;
 let activeMenu = menus[0];
@@ -37,7 +32,7 @@ function isPinLocked() {
   return state?.system?.mustChangePin === true;
 }
 function ensurePinUnlockMenu() {
-  if (isPinLocked() && activeMenu !== 'Sistem') activeMenu = 'Sistem';
+  if (isPinLocked() && activeMenu !== 'Sistem & Update') activeMenu = 'Sistem & Update';
 }
 function validatePinUnlockBeforeSave() {
   if (!isPinLocked()) return;
@@ -164,11 +159,11 @@ async function api(path, options = {}) {
     const errText = String(json.error || '');
     if (response.status === 403 && /PIN default/i.test(errText)) {
       if (state && typeof ensurePinUnlockMenu === 'function') {
-        activeMenu = 'Sistem';
+        activeMenu = 'Sistem & Update';
         renderMenus();
         renderContent();
       }
-      throw new Error(errText || 'Ganti PIN default terlebih dahulu di menu Sistem.');
+      throw new Error(errText || 'Ganti PIN default terlebih dahulu di menu Sistem & Update.');
     }
     adminToken = '';
     sessionStorage.removeItem('desa_admin_token');
@@ -209,7 +204,7 @@ async function login(pin) {
   hideLogin();
   await loadInitial();
   if (json.mustChangePin) {
-    activeMenu = 'Sistem';
+    activeMenu = 'Sistem & Update';
     renderMenus();
     renderContent();
     toast('PIN default masih aktif. Ganti PIN minimal 6 digit angka.');
@@ -244,7 +239,7 @@ function renderMenus() {
     <div class="menu-section">
       <div class="menu-section-title">${esc(group.title)}</div>
       ${group.items.map(item => {
-        const disabled = locked && item !== 'Sistem';
+        const disabled = locked && item !== 'Sistem & Update';
         return `<button class="menu-btn ${item === activeMenu ? 'active' : ''} ${disabled ? 'disabled' : ''}" data-menu="${esc(item)}" ${disabled ? 'disabled title="Ganti PIN default dulu"' : ''}>${esc(item)}</button>`;
       }).join('')}
     </div>
@@ -343,29 +338,27 @@ function renderContent() {
   if (!menus.includes(activeMenu)) activeMenu = menus[0];
   if ($('topbarDescription')) $('topbarDescription').textContent = menuMeta[activeMenu] || 'Semua data disimpan lokal.';
   const rendererMap = {
-    'Profil Desa / Kelurahan': renderIdentity,
-    'Statistik Wilayah': renderProfile,
-    'APBDesa': renderApb,
     'Pengumuman': renderAnnouncements,
-    'Broadcast JWS Masjid': renderJwsBroadcast,
     'Berita Desa': renderNews,
-    'Program Unggulan': renderPrograms,
+    'APBDesa': renderApb,
     'Layanan Desa': renderServices,
-    'Kontak Kami': renderContact,
-    'Running Text / Footer': renderFooter,
-    'Popup Pimpinan': renderLeaderPopupAdmin,
-    'Popup Aparatur/Pegawai': renderOfficialPopupAdmin,
+    'Profil Wilayah': renderProfilWilayah,
+    'Program Unggulan': renderPrograms,
+    'Kontak & Running Text': renderKontakDanFooter,
+    'Popup Aparatur': renderPopupAparatur,
     'BMKG Cuaca & Gempa': renderBmkg,
-    'Kesehatan Sistem': renderHealthSystem,
-    'Sistem': renderSystem
+    'Broadcast JWS Masjid': renderJwsBroadcast,
+    'Sistem & Update': renderSistemDanUpdate
   };
-  const renderer = rendererMap[activeMenu] || renderIdentity;
+  const renderer = rendererMap[activeMenu] || renderAnnouncements;
   try {
     $('content').innerHTML = renderer();
     bindDynamicButtons();
     bindDirtyTracking();
-    if (activeMenu === 'Sistem' || activeMenu === 'Kesehatan Sistem') refreshStatus();
-    if (activeMenu === 'Sistem' && typeof refreshUpdateInfo === 'function') refreshUpdateInfo();
+    if (activeMenu === 'Sistem & Update') {
+      refreshStatus();
+      if (typeof refreshUpdateInfo === 'function') refreshUpdateInfo();
+    }
     if (typeof applyMenuEnhancements === 'function') applyMenuEnhancements(activeMenu);
   } catch (error) {
     console.error('Dashboard menu render error:', activeMenu, error);

@@ -711,3 +711,19 @@ function renderSystem() {
   <div id="appUpdateResult" class="helper-text">Mendukung update offline lewat upload APK lokal maupun online via HTTPS (GitHub Releases / JSON).</div>`);
 }
 
+function renderProfilWilayah() {
+  return renderIdentity() + renderProfile();
+}
+
+function renderKontakDanFooter() {
+  return renderContact() + renderFooter();
+}
+
+function renderPopupAparatur() {
+  return renderLeaderPopupAdmin() + renderOfficialPopupAdmin();
+}
+
+function renderSistemDanUpdate() {
+  return renderSystem() + renderHealthSystem();
+}
+

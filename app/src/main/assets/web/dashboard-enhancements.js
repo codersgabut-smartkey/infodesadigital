@@ -66,7 +66,7 @@ function enhanceContentCounters(titleMax, textMax) {
 }
 
 function enhanceContactQrPreview() {
-  const qrInput = $('contactQrValue') || $('contactWebsite');
+  const qrInput = $('qrValueInput') || $('website');
   if (!qrInput || $('adminQrPreviewWrap')) return;
   const wrap = document.createElement('div');
   wrap.id = 'adminQrPreviewWrap';
@@ -78,11 +78,10 @@ function enhanceContactQrPreview() {
 
   const renderPreview = () => {
     const value = String(
-      $('contactQrValue')?.value ||
-      $('contactWebsite')?.value ||
-      $('contactEmail')?.value ||
-      $('contactMobile')?.value ||
-      $('contactPhone')?.value ||
+      $('qrValueInput')?.value ||
+      $('website')?.value ||
+      $('email')?.value ||
+      $('phoneWhatsapp')?.value ||
       ''
     ).trim();
     const box = $('adminQrPreviewBox');
@@ -117,7 +116,7 @@ function enhanceContactQrPreview() {
     status.style.color = '#15803d';
   };
 
-  ['contactQrValue', 'contactWebsite', 'contactEmail', 'contactMobile', 'contactPhone'].forEach(id => {
+  ['qrValueInput', 'website', 'email', 'phoneWhatsapp'].forEach(id => {
     $(id)?.addEventListener('input', renderPreview);
   });
   renderPreview();
@@ -215,14 +214,14 @@ function ensureMenuSearchBox() {
 function applyMenuEnhancements(menuName) {
   try {
     ensureMenuSearchBox();
-    if (menuName === 'Profil Desa / Kelurahan') enhanceProfileCompleteness();
+    if (menuName === 'Profil Wilayah' || menuName === 'Profil Desa / Kelurahan') enhanceProfileCompleteness();
     if (menuName === 'APBDesa') enhanceApbDeficitWarning();
     if (menuName === 'Berita Desa') enhanceContentCounters(90, 260);
     if (menuName === 'Pengumuman') enhanceContentCounters(80, 220);
-    if (menuName === 'Kontak Kami') enhanceContactQrPreview();
-    if (menuName === 'Running Text / Footer') enhanceRunningTextPresets();
+    if (menuName === 'Kontak & Running Text' || menuName === 'Kontak Kami') enhanceContactQrPreview();
+    if (menuName === 'Kontak & Running Text' || menuName === 'Running Text / Footer') enhanceRunningTextPresets();
     if (menuName === 'BMKG Cuaca & Gempa') enhanceBmkgSummaryBanner();
-    if (menuName === 'Sistem') enhanceSystemBackupReminder();
+    if (menuName === 'Sistem & Update' || menuName === 'Sistem') enhanceSystemBackupReminder();
   } catch (error) {
     console.warn('Menu enhancement skipped:', menuName, error?.message || error);
   }
