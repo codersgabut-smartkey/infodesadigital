@@ -697,94 +697,26 @@ class AppStateRepository(private val context: Context) {
         }
     }
 
-    private fun validateRestoreZipEntryName(rawName: String, isDirectory: Boolean): String {
-        val name = rawName.trim()
-        if (name.isBlank()) throw IllegalArgumentException("Backup ZIP berisi nama entry kosong")
-        if (name.contains('\u0000')) throw IllegalArgumentException("Backup ZIP berisi nama entry tidak valid")
-        if (name.contains('\\')) throw IllegalArgumentException("Backup ZIP berisi backslash path yang tidak diizinkan")
-        if (name.startsWith("/") || File(name).isAbsolute) throw IllegalArgumentException("Backup ZIP berisi absolute path yang tidak diizinkan")
-        if (name.contains(Regex("(^|/)\\.\\.(/|$)"))) throw IllegalArgumentException("Backup ZIP berisi path traversal yang tidak diizinkan")
-        if (name.contains(Regex("(^|/)\\.(/|$)"))) throw IllegalArgumentException("Backup ZIP berisi path relatif yang tidak diizinkan")
+    private fun validateRestoreZipEntryName(rawName: String, isDirectory: Boolean): String =
+        BackupArchiveValidator.validateZipEntryName(rawName, isDirectory)
 
-        if (isDirectory) {
-            if (name == "user-assets/" || name == "user-assets") return name
-            throw IllegalArgumentException("Backup ZIP berisi folder tidak didukung: $name")
-        }
+    private fun validateRestoreAssetName(fileName: String): String =
+        BackupArchiveValidator.validateAssetName(fileName)
 
-        if (name == "state.json") return name
-        if (name.startsWith("user-assets/")) {
-            val assetName = name.removePrefix("user-assets/")
-            validateRestoreAssetName(assetName)
-            return name
-        }
-        throw IllegalArgumentException("Backup ZIP berisi entry tidak didukung: $name")
-    }
+    private fun ensureZipDeclaredSizeAllowed(entry: ZipEntry, limit: Long, name: String) =
+        BackupArchiveValidator.ensureDeclaredSizeAllowed(entry, limit, name)
 
-    private fun validateRestoreAssetName(fileName: String): String {
-        if (fileName.isBlank()) throw IllegalArgumentException("Backup ZIP berisi nama aset kosong")
-        if (fileName.contains('/') || fileName.contains('\\') || fileName.contains("..")) {
-            throw IllegalArgumentException("Backup ZIP berisi nama aset tidak valid")
-        }
-        if (!fileName.matches(Regex("^[A-Za-z0-9._-]+$"))) {
-            throw IllegalArgumentException("Backup ZIP berisi nama aset dengan karakter tidak valid")
-        }
-        val ext = fileName.substringAfterLast('.', "").lowercase(Locale.US)
-        if (ext !in RESTORE_ALLOWED_ASSET_EXTENSIONS) {
-            throw IllegalArgumentException("Format aset backup tidak didukung: .$ext")
-        }
-        return fileName
-    }
+    private fun readZipEntryBytesBounded(zip: ZipInputStream, name: String, entryLimit: Long, totalBytes: LongArray): ByteArray =
+        BackupArchiveValidator.readEntryBytesBounded(zip, name, entryLimit, totalBytes)
 
-    private fun ensureZipDeclaredSizeAllowed(entry: ZipEntry, limit: Long, name: String) {
-        if (entry.size > limit) {
-            throw IllegalArgumentException("Entry backup $name melebihi batas ${formatBytes(limit)}")
-        }
-    }
+    private fun validateRestoreAssetMagic(fileName: String, bytes: ByteArray) =
+        BackupArchiveValidator.validateAssetMagic(fileName, bytes)
 
-    private fun readZipEntryBytesBounded(zip: ZipInputStream, name: String, entryLimit: Long, totalBytes: LongArray): ByteArray {
-        val output = ByteArrayOutputStream()
-        val buffer = ByteArray(16 * 1024)
-        var entryBytes = 0L
-        while (true) {
-            val read = zip.read(buffer)
-            if (read < 0) break
-            entryBytes += read.toLong()
-            totalBytes[0] += read.toLong()
-            if (entryBytes > entryLimit) {
-                throw IllegalArgumentException("Entry backup $name melebihi batas ${formatBytes(entryLimit)}")
-            }
-            if (totalBytes[0] > RESTORE_TOTAL_UNCOMPRESSED_MAX_BYTES) {
-                throw IllegalArgumentException("Total ukuran backup hasil ekstraksi melebihi batas ${formatBytes(RESTORE_TOTAL_UNCOMPRESSED_MAX_BYTES)}")
-            }
-            output.write(buffer, 0, read)
-        }
-        return output.toByteArray()
-    }
+    private fun safeRestoreError(e: Exception): String =
+        BackupArchiveValidator.safeRestoreError(e)
 
-    private fun validateRestoreAssetMagic(fileName: String, bytes: ByteArray) {
-        if (bytes.isEmpty()) throw IllegalArgumentException("Aset backup kosong: $fileName")
-        val ext = fileName.substringAfterLast('.', "").lowercase(Locale.US)
-        val valid = when (ext) {
-            "png" -> bytes.size >= 8 &&
-                bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte() && bytes[2] == 0x4E.toByte() && bytes[3] == 0x47.toByte() &&
-                bytes[4] == 0x0D.toByte() && bytes[5] == 0x0A.toByte() && bytes[6] == 0x1A.toByte() && bytes[7] == 0x0A.toByte()
-            "jpg", "jpeg" -> bytes.size >= 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte()
-            "webp" -> bytes.size >= 12 &&
-                bytes[0] == 0x52.toByte() && bytes[1] == 0x49.toByte() && bytes[2] == 0x46.toByte() && bytes[3] == 0x46.toByte() &&
-                bytes[8] == 0x57.toByte() && bytes[9] == 0x45.toByte() && bytes[10] == 0x42.toByte() && bytes[11] == 0x50.toByte()
-            else -> false
-        }
-        if (!valid) throw IllegalArgumentException("Magic bytes aset backup tidak sesuai: $fileName")
-    }
-
-    private fun safeRestoreError(e: Exception): String {
-        return e.message?.take(180)?.ifBlank { "backup tidak valid" } ?: "backup tidak valid"
-    }
-
-    private fun formatBytes(bytes: Long): String {
-        val mb = bytes.toDouble() / (1024.0 * 1024.0)
-        return if (bytes >= 1024L * 1024L) String.format(Locale.US, "%.1f MB", mb) else "$bytes bytes"
-    }
+    private fun formatBytes(bytes: Long): String =
+        BackupArchiveValidator.formatBytes(bytes)
 
     @Synchronized
     fun updateWeatherCache(rawJson: String): String {
@@ -2355,22 +2287,9 @@ class AppStateRepository(private val context: Context) {
         }
     }
 
-    private fun xmlTag(raw: String, tag: String): String {
-        val match = Regex("<$tag(?:\\s[^>]*)?>(.*?)</$tag>", RegexOption.DOT_MATCHES_ALL).find(raw) ?: return ""
-        return decodeXml(match.groupValues[1].trim().removePrefix("<![CDATA[").removeSuffix("]]>").trim())
-    }
+    private fun xmlTag(raw: String, tag: String): String = BmkgTextParsers.xmlTag(raw, tag)
 
-    private fun decodeXml(text: String): String {
-        return text
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace("&quot;", "\"")
-            .replace("&#39;", "'")
-            .replace(Regex("<[^>]+>"), " ")
-            .replace(Regex("\\s+"), " ")
-            .trim()
-    }
+    private fun decodeXml(text: String): String = BmkgTextParsers.decodeXml(text)
 
     private data class EarthquakeSource(
         val endpoint: String,
@@ -2542,66 +2461,14 @@ class AppStateRepository(private val context: Context) {
             .put("Shakemap", "")
     }
 
-    private fun bmkgRealtimeDateTimeIso(date: String, time: String): String {
-        val match = Regex("(\\d{1,2})\\s+([A-Za-zÀ-ÿ]+)\\s+(\\d{4})", RegexOption.IGNORE_CASE).find(date) ?: return "$date $time"
-        val day = match.groupValues[1].padStart(2, '0')
-        val month = bmkgMonthNumber(match.groupValues[2]) ?: return "$date $time"
-        val year = match.groupValues[3]
-        val normalizedTime = time.replace("WIB", "", ignoreCase = true).trim().replace('.', ':')
-        return "$year-${month.toString().padStart(2, '0')}-$day" + "T" + normalizedTime + "+07:00"
-    }
+    private fun bmkgRealtimeDateTimeIso(date: String, time: String): String =
+        BmkgTextParsers.bmkgRealtimeDateTimeIso(date, time)
 
-    private fun bmkgMonthNumber(raw: String): Int? {
-        val key = raw.lowercase(Locale("id", "ID")).take(3)
-        return when (key) {
-            "jan" -> 1
-            "feb" -> 2
-            "mar" -> 3
-            "apr" -> 4
-            "mei", "may" -> 5
-            "jun" -> 6
-            "jul" -> 7
-            "agu", "aug" -> 8
-            "sep" -> 9
-            "okt", "oct" -> 10
-            "nov" -> 11
-            "des", "dec" -> 12
-            else -> null
-        }
-    }
+    private fun bmkgMonthNumber(raw: String): Int? = BmkgTextParsers.bmkgMonthNumber(raw)
 
-    private fun bmkgCoordinateToDecimal(raw: String): String {
-        val match = Regex(
-            "([0-9]+(?:[,.][0-9]+)?)\\s*(LS|LU)\\s*[-–]\\s*([0-9]+(?:[,.][0-9]+)?)\\s*(BT|BB)",
-            RegexOption.IGNORE_CASE
-        ).find(raw) ?: return ""
-        val latAbs = match.groupValues[1].replace(',', '.').toDoubleOrNull() ?: return ""
-        val lat = if (match.groupValues[2].equals("LS", ignoreCase = true)) -latAbs else latAbs
-        val lonAbs = match.groupValues[3].replace(',', '.').toDoubleOrNull() ?: return ""
-        val lon = if (match.groupValues[4].equals("BB", ignoreCase = true)) -lonAbs else lonAbs
-        return String.format(Locale.US, "%.4f,%.4f", lat, lon)
-    }
+    private fun bmkgCoordinateToDecimal(raw: String): String = BmkgTextParsers.bmkgCoordinateToDecimal(raw)
 
-    private fun decodeHtmlText(text: String): String {
-        var output = text
-            .replace("&nbsp;", " ")
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace("&quot;", "\"")
-            .replace("&#39;", "'")
-            .replace("&apos;", "'")
-            .replace("&bull;", "•")
-            .replace("&middot;", "•")
-            .replace("&ndash;", "–")
-            .replace("&mdash;", "—")
-        output = Regex("&#(x?[0-9a-fA-F]+);").replace(output) { m ->
-            val raw = m.groupValues[1]
-            val code = if (raw.startsWith("x", ignoreCase = true)) raw.drop(1).toIntOrNull(16) else raw.toIntOrNull()
-            if (code != null) String(Character.toChars(code)) else m.value
-        }
-        return output.replace(Regex("(?is)<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim()
-    }
+    private fun decodeHtmlText(text: String): String = BmkgTextParsers.decodeHtmlText(text)
 
     private fun fetchLatestBmkgEarthquake(endpoint: String, sourceKey: String, dataSource: String, sourcePriority: Int): JSONObject {
         return try {
@@ -2636,55 +2503,14 @@ class AppStateRepository(private val context: Context) {
         return parseIsoDateTimeCompat(raw)
     }
 
-    private fun formatIsoDateTimeCompat(date: Date, timeZone: TimeZone): String {
-        val base = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
-            this.timeZone = timeZone
-        }.format(date)
+    private fun formatIsoDateTimeCompat(date: Date, timeZone: TimeZone): String =
+        BmkgTextParsers.formatIsoDateTimeCompat(date, timeZone)
 
-        val offsetMs = timeZone.getOffset(date.time)
-        val sign = if (offsetMs >= 0) "+" else "-"
-        val absOffsetMs = kotlin.math.abs(offsetMs)
-        val hours = absOffsetMs / (60 * 60 * 1000)
-        val minutes = (absOffsetMs / (60 * 1000)) % 60
-        return "$base$sign%02d:%02d".format(Locale.US, hours, minutes)
-    }
+    private fun parseIsoDateTimeCompat(rawValue: String): Long =
+        BmkgTextParsers.parseIsoDateTimeCompat(rawValue)
 
-    private fun parseIsoDateTimeCompat(rawValue: String): Long {
-        val normalized = normalizeIsoDateTimeOffset(rawValue)
-        if (!Regex("[+-]\\d{4}$").containsMatchIn(normalized)) return 0L
-
-        val patterns = listOf(
-            "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
-            "yyyy-MM-dd'T'HH:mm:ssZ"
-        )
-        for (pattern in patterns) {
-            try {
-                return SimpleDateFormat(pattern, Locale.US).apply {
-                    timeZone = TimeZone.getTimeZone("UTC")
-                }.parse(normalized)?.time ?: 0L
-            } catch (_: Exception) { }
-        }
-        return 0L
-    }
-
-    private fun normalizeIsoDateTimeOffset(rawValue: String): String {
-        val raw = rawValue.trim()
-        if (raw.endsWith("Z", ignoreCase = true)) {
-            return raw.dropLast(1) + "+0000"
-        }
-
-        val colonOffset = Regex("([+-]\\d{2}):(\\d{2})$")
-        colonOffset.find(raw)?.let { match ->
-            return raw.replaceRange(match.range, match.groupValues[1] + match.groupValues[2])
-        }
-
-        val hourOffset = Regex("[+-]\\d{2}$")
-        if (hourOffset.containsMatchIn(raw)) {
-            return raw + "00"
-        }
-
-        return raw
-    }
+    private fun normalizeIsoDateTimeOffset(rawValue: String): String =
+        BmkgTextParsers.normalizeIsoDateTimeOffset(rawValue)
 
     private fun updateEarthquakeCache(state: JSONObject, gempa: JSONObject) {
         val quake = state.optJSONObject("earthquake") ?: JSONObject().also { state.put("earthquake", it) }
@@ -2712,27 +2538,9 @@ class AppStateRepository(private val context: Context) {
         quake.put("eventId", eventId)
     }
 
-    private fun normalizeAdm4Code(input: String): String {
-        val text = input.trim()
-        if (text.isBlank() || text == "0") return "0"
-        val fromUrl = Regex("""[?&]adm4=([0-9]{2}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4})""", RegexOption.IGNORE_CASE).find(text)?.groupValues?.getOrNull(1)
-        if (!fromUrl.isNullOrBlank()) return fromUrl
-        val code = Regex("""\b[0-9]{2}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4}\b""").find(text)?.value
-        return code ?: "0"
-    }
+    private fun normalizeAdm4Code(input: String): String = BmkgTextParsers.normalizeAdm4Code(input)
 
-    private fun requireBmkgUrl(endpoint: String) {
-        val url = try {
-            URL(endpoint)
-        } catch (_: Exception) {
-            throw IllegalArgumentException("Endpoint BMKG tidak valid")
-        }
-        val protocol = url.protocol.lowercase(Locale.US)
-        if (protocol != "https") throw IllegalArgumentException("Endpoint BMKG wajib menggunakan HTTPS")
-        val host = url.host.trim().trimEnd('.').lowercase(Locale.US)
-        val isOfficialBmkgHost = host == "bmkg.go.id" || host.endsWith(".bmkg.go.id")
-        if (!isOfficialBmkgHost) throw IllegalArgumentException("Endpoint harus domain resmi BMKG")
-    }
+    private fun requireBmkgUrl(endpoint: String) = BmkgHttpClient.requireBmkgUrl(endpoint)
 
     private fun normalizeNewsArray(input: JSONArray): JSONArray {
         val output = JSONArray()
@@ -2751,51 +2559,15 @@ class AppStateRepository(private val context: Context) {
         return output
     }
 
-    private fun normalizeTemperature(value: Any?): String {
-        if (value == null) return "--°C"
-        val raw = value.toString().trim()
-        if (raw.isBlank()) return "--°C"
-        if (raw.contains("°")) return raw
-        val number = raw.toDoubleOrNull()
-        return if (number != null) "${number.roundToInt()}°C" else raw
-    }
+    private fun normalizeTemperature(value: Any?): String = BmkgTextParsers.normalizeTemperature(value)
 
-    private fun mapWeatherIcon(condition: String): String {
-        val text = condition.lowercase(Locale.US)
-        return when {
-            text.contains("hujan") || text.contains("rain") -> "🌧"
-            text.contains("badai") || text.contains("storm") -> "⛈"
-            text.contains("awan") || text.contains("cloud") -> "☁"
-            text.contains("cerah") || text.contains("clear") || text.contains("sun") -> "☀"
-            else -> "☁"
-        }
-    }
+    private fun mapWeatherIcon(condition: String): String = BmkgTextParsers.mapWeatherIcon(condition)
 
-    private fun httpGet(endpoint: String): String {
-        return httpGetText(endpoint, "application/json")
-    }
+    private fun httpGet(endpoint: String): String = BmkgHttpClient.httpGet(endpoint)
 
-    private fun httpGetText(endpoint: String, accept: String): String {
-        val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = HTTP_TIMEOUT_MS
-            readTimeout = HTTP_TIMEOUT_MS
-            useCaches = false
-            setRequestProperty("Accept", accept)
-            setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0")
-            setRequestProperty("Pragma", "no-cache")
-            setRequestProperty("User-Agent", "DesaInfoDigital/1.0 BMKG")
-        }
-        return readConnection(connection)
-    }
+    private fun httpGetText(endpoint: String, accept: String): String = BmkgHttpClient.httpGetText(endpoint, accept)
 
-    private fun readConnection(connection: HttpURLConnection): String {
-        val code = connection.responseCode
-        val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-        val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-        if (code !in 200..299) throw IllegalStateException("HTTP $code: $body")
-        return body
-    }
+    private fun readConnection(connection: HttpURLConnection): String = BmkgHttpClient.readConnection(connection)
 
     private data class RestoreAsset(val fileName: String, val bytes: ByteArray)
 

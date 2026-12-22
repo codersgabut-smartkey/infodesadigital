@@ -1,15 +1,7 @@
 package id.sarama.infoboard.server
 
 import android.content.Context
-import android.content.Intent
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
-import com.google.android.gms.tasks.Task
-import com.google.android.gms.tasks.Tasks
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
-import id.sarama.infoboard.JwsAdminActivity
 import id.sarama.infoboard.data.AppStateRepository
 import id.sarama.infoboard.net.DeviceNetwork
 import id.sarama.infoboard.update.AppUpdateManager
@@ -18,7 +10,6 @@ import org.json.JSONObject
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.net.ServerSocket
@@ -48,7 +39,9 @@ class LocalHttpServer(
     private val downloadKeyManager = DownloadKeyManager()
     private val backupRoutes = BackupRoutes(repository, downloadKeyManager)
     private val bmkgRoutes = BmkgRoutes(context, repository)
+    private val jwsRoutes = JwsRoutes(context)
     private val updateRoutes = UpdateRoutes(context)
+    private val responseWriter = HttpResponseWriter(context, ::runtimeAssetVersion)
     private val bmkgAutoSync = BmkgAutoSyncManager(context, repository, executor) { message ->
         lastError = message
     }
@@ -220,134 +213,23 @@ class LocalHttpServer(
 
         when {
             method == "POST" && path == "/api/open-jws-admin" -> {
-                try {
-                    Handler(Looper.getMainLooper()).post {
-                        val intent = Intent(context, JwsAdminActivity::class.java).apply {
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        context.startActivity(intent)
-                    }
-                    sendJson(socket, 200, JSONObject().put("ok", true).put("message", "Membuka form Admin JWS..."))
-                } catch (e: Exception) {
-                    sendJson(socket, 500, JSONObject().put("ok", false).put("error", e.message ?: "Gagal membuka activity"))
-                }
+                val (code, json) = jwsRoutes.openJwsAdmin()
+                sendJson(socket, code, json)
             }
             method == "POST" && path == "/api/jws-firestore-broadcast" -> {
                 if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
-                try {
-                    val payload = parseJsonOrEmpty(body)
-                    val rawTargets = payload.optString("targets", "ALL").trim()
-                    val youtubeUrl = payload.optString("youtubeUrl").trim()
-                    val durationSeconds = payload.optInt("durationSeconds", 45)
-                    val popupDelay = payload.optInt("popupDelay", 60)
-                    val timeRangesJson = payload.optJSONArray("timeRanges")
-                    val timeRangesList = mutableListOf<Map<String, String>>()
-                    if (timeRangesJson != null) {
-                        for (i in 0 until timeRangesJson.length()) {
-                            val obj = timeRangesJson.optJSONObject(i)
-                            if (obj != null) {
-                                val start = obj.optString("startTime", "").trim()
-                                val end = obj.optString("endTime", "").trim()
-                                if (start.isNotEmpty() && end.isNotEmpty()) {
-                                    timeRangesList.add(mapOf("startTime" to start, "endTime" to end))
-                                }
-                            }
-                        }
-                    }
-
-                    if (rawTargets.isEmpty() || youtubeUrl.isEmpty()) {
-                        sendJson(socket, 400, JSONObject().put("ok", false).put("error", "Target ID Masjid dan Link YouTube tidak boleh kosong"))
-                        return
-                    }
-
-                    val targetList = if (rawTargets.equals("ALL", ignoreCase = true)) {
-                        listOf("ALL")
-                    } else {
-                        rawTargets.split(',', ';', '|', '\n').map { it.trim() }.filter { it.isNotBlank() }
-                    }
-
-                    if (targetList.isEmpty()) {
-                        sendJson(socket, 400, JSONObject().put("ok", false).put("error", "Target ID Masjid tidak valid"))
-                        return
-                    }
-
-                    val firestoreData = mutableMapOf<String, Any>(
-                        "videoUrl" to youtubeUrl,
-                        "durationSeconds" to durationSeconds,
-                        "displayDuration" to durationSeconds,
-                        "popupDelay" to popupDelay,
-                        "popupDelaySeconds" to popupDelay,
-                        "lastSeen" to System.currentTimeMillis(),
-                        "online" to true
-                    )
-                    if (timeRangesList.isNotEmpty()) {
-                        firestoreData["timeRanges"] = timeRangesList
-                    }
-
-                    val firestore = FirebaseFirestore.getInstance()
-                    val tasks = mutableListOf<Task<Void>>()
-                    for (targetId in targetList) {
-                        val task = firestore.collection("jws")
-                            .document(targetId)
-                            .set(firestoreData, SetOptions.merge())
-                        tasks.add(task)
-                    }
-                    Tasks.await(Tasks.whenAll(tasks), 10, TimeUnit.SECONDS)
-
-                    sendJson(socket, 200, JSONObject().put("ok", true).put("message", "Pengaturan, rentang waktu & video berhasil dikirim ke ${targetList.size} target JWS!"))
-                } catch (e: Exception) {
-                    sendJson(socket, 500, JSONObject().put("ok", false).put("error", e.message ?: "Gagal menyimpan ke Firestore"))
-                }
+                val (code, json) = jwsRoutes.broadcastFirestore(parseJsonOrEmpty(body))
+                sendJson(socket, code, json)
             }
             method == "GET" && path.startsWith("/api/jws-check-status") -> {
                 if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
-                try {
-                    val query = path.substringAfter("?", "")
-                    val masjidId = query.split('&').map { it.split('=') }.find { it.getOrNull(0) == "id" }?.getOrNull(1)?.let { URLDecoder.decode(it, "UTF-8") }?.trim() ?: ""
-                    if (masjidId.isEmpty()) {
-                        sendJson(socket, 400, JSONObject().put("ok", false).put("error", "ID Masjid kosong"))
-                        return
-                    }
-                    val firestore = FirebaseFirestore.getInstance()
-                    val docTask = firestore.collection("jws").document(masjidId).get()
-                    val doc = Tasks.await(docTask, 5, TimeUnit.SECONDS)
-                    val exists = doc.exists()
-
-                    val resp = JSONObject()
-                        .put("ok", true)
-                        .put("connected", exists)
-                        .put("statusText", if (exists) "Terhubung (Online)" else "Tidak Terhubung (Belum Terdaftar)")
-                    sendJson(socket, 200, resp)
-                } catch (e: Exception) {
-                    val resp = JSONObject()
-                        .put("ok", true)
-                        .put("connected", false)
-                        .put("statusText", "Tidak Terhubung (Offline)")
-                    sendJson(socket, 200, resp)
-                }
+                val (code, json) = jwsRoutes.checkStatus(path)
+                sendJson(socket, code, json)
             }
             method == "GET" && path.startsWith("/api/jws-list-devices") -> {
                 if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
-                try {
-                    val firestore = FirebaseFirestore.getInstance()
-                    val queryTask = firestore.collection("jws").get()
-                    val snapshot = Tasks.await(queryTask, 5, TimeUnit.SECONDS)
-                    val jsonArray = JSONArray()
-                    for (doc in snapshot.documents) {
-                        val obj = JSONObject()
-                            .put("masjidId", doc.id)
-                            .put("videoUrl", doc.getString("videoUrl") ?: "")
-                            .put("connected", true)
-                            .put("statusText", "Terhubung (Online)")
-                        jsonArray.put(obj)
-                    }
-                    val resp = JSONObject()
-                        .put("ok", true)
-                        .put("devices", jsonArray)
-                    sendJson(socket, 200, resp)
-                } catch (e: Exception) {
-                    sendJson(socket, 200, JSONObject().put("ok", true).put("devices", JSONArray()))
-                }
+                val (code, json) = jwsRoutes.listDevices()
+                sendJson(socket, code, json)
             }
             method == "GET" && (path == "/" || path == "/dashboard" || path == "/dashboard.html") -> {
                 sendAsset(socket, "web/dashboard.html", "text/html; charset=utf-8")
@@ -738,15 +620,7 @@ class LocalHttpServer(
         return method == "POST" && path == "/api/save-all" && repository.isValidPinChangePayload(body)
     }
 
-    private fun sendPinChangeRequired(socket: Socket) {
-        sendJson(
-            socket,
-            403,
-            JSONObject()
-                .put("ok", false)
-                .put("error", "PIN default masih aktif. Ganti PIN admin minimal 6 digit sebelum mengubah data dashboard.")
-        )
-    }
+    private fun sendPinChangeRequired(socket: Socket) = responseWriter.sendPinChangeRequired(socket)
 
     private fun readAsciiLine(input: InputStream): String? {
         val buffer = ByteArrayOutputStream()
@@ -798,50 +672,13 @@ class LocalHttpServer(
     }
 
 
-    private fun sendPlainUnauthorizedNoPrompt(socket: Socket, message: String) {
-        sendBytes(
-            socket,
-            403,
-            "text/plain; charset=utf-8",
-            message.toByteArray(Charsets.UTF_8),
-            null,
-            "no-store"
-        )
-    }
+    private fun sendPlainUnauthorizedNoPrompt(socket: Socket, message: String) =
+        responseWriter.sendPlainUnauthorizedNoPrompt(socket, message)
 
-    private fun sendUnauthorized(socket: Socket) {
-        val body = JSONObject()
-            .put("ok", false)
-            .put("error", "Unauthorized")
-            .toString()
-            .toByteArray(Charsets.UTF_8)
+    private fun sendUnauthorized(socket: Socket) = responseWriter.sendUnauthorized(socket)
 
-        sendBytes(
-            socket,
-            403,
-            "application/json; charset=utf-8",
-            body,
-            null,
-            "no-store"
-        )
-    }
-
-    private fun sendAsset(socket: Socket, path: String, contentType: String) {
-        try {
-            val rawBytes = context.assets.open(path).use { it.readBytes() }
-            val bytes = if (path.endsWith(".html", ignoreCase = true)) {
-                String(rawBytes, Charsets.UTF_8)
-                    .replace("__ASSET_VERSION__", runtimeAssetVersion())
-                    .toByteArray(Charsets.UTF_8)
-            } else {
-                rawBytes
-            }
-            val cacheControl = StaticAssetHandler.cacheControlForAsset(path)
-            sendBytes(socket, 200, contentType, bytes, cacheControl = cacheControl)
-        } catch (_: FileNotFoundException) {
-            sendJson(socket, 404, JSONObject().put("ok", false).put("error", "Asset tidak ditemukan: $path"))
-        }
-    }
+    private fun sendAsset(socket: Socket, path: String, contentType: String) =
+        responseWriter.sendAsset(socket, path, contentType)
 
     private fun networkStatusText(network: DeviceNetwork.LocalNetworkStatus, port: Int): String {
         if (network.preferredIp == "127.0.0.1") {
@@ -860,47 +697,13 @@ class LocalHttpServer(
         }
     }
 
-    private fun sendJson(socket: Socket, code: Int, json: JSONObject) {
-        sendBytes(socket, code, "application/json; charset=utf-8", json.toString().toByteArray(Charsets.UTF_8))
-    }
+    private fun sendJson(socket: Socket, code: Int, json: JSONObject) = responseWriter.sendJson(socket, code, json)
 
-    private fun sendText(socket: Socket, code: Int, contentType: String, text: String) {
-        sendBytes(socket, code, contentType, text.toByteArray(Charsets.UTF_8))
-    }
+    private fun sendText(socket: Socket, code: Int, contentType: String, text: String) =
+        responseWriter.sendText(socket, code, contentType, text)
 
-    private fun sendBytes(socket: Socket, code: Int, contentType: String, body: ByteArray, disposition: String? = null, cacheControl: String = "no-store") {
-        val status = when (code) {
-            200 -> "OK"
-            204 -> "No Content"
-            400 -> "Bad Request"
-            401 -> "Unauthorized"
-            403 -> "Forbidden"
-            404 -> "Not Found"
-            408 -> "Request Timeout"
-            413 -> "Payload Too Large"
-            429 -> "Too Many Requests"
-            500 -> "Internal Server Error"
-            else -> "OK"
-        }
-        val header = buildString {
-            append("HTTP/1.1 $code $status\r\n")
-            append("Content-Type: $contentType\r\n")
-            append("Content-Length: ${body.size}\r\n")
-            append("Cache-Control: $cacheControl\r\n")
-            append("X-Content-Type-Options: nosniff\r\n")
-            append("Access-Control-Allow-Origin: *\r\n")
-            append("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE\r\n")
-            append("Access-Control-Allow-Headers: Content-Type, Authorization, X-Admin-Token, X-Desa-Token, *\r\n")
-            if (disposition != null) append("Content-Disposition: $disposition\r\n")
-            append("Connection: close\r\n")
-            append("\r\n")
-        }
-        socket.getOutputStream().use { output ->
-            output.write(header.toByteArray(Charsets.UTF_8))
-            output.write(body)
-            output.flush()
-        }
-    }
+    private fun sendBytes(socket: Socket, code: Int, contentType: String, body: ByteArray, disposition: String? = null, cacheControl: String = "no-store") =
+        responseWriter.sendBytes(socket, code, contentType, body, disposition, cacheControl)
 
     companion object {
         private const val SOCKET_TIMEOUT_MS = 7000
