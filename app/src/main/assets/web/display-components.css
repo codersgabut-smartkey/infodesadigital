@@ -1,0 +1,744 @@
+@keyframes serviceIconIn {
+  from { opacity: 0; transform: scale(.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes serviceTextIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes serviceIconPulse {
+  0%, 80%, 100% { transform: translateY(0) scale(1); }
+  86% { transform: translateY(-4px) scale(1.07); }
+  92% { transform: translateY(0) scale(1.02); }
+}
+@keyframes serviceAccentPulse {
+  0%, 78%, 100% { opacity: 0; transform: scaleX(.28); }
+  86% { opacity: .68; transform: scaleX(1); }
+  94% { opacity: .2; transform: scaleX(.72); }
+}
+body.motion-lite .service-list.service-animate .service-item,
+body.motion-lite .service-list.service-animate .service-icon,
+body.motion-lite .service-list.service-animate .service-title {
+  animation-duration: .28s !important;
+}
+body.motion-lite .service-list.service-animate .service-icon img,
+body.motion-lite .service-list.service-animate .service-icon .service-fallback,
+body.motion-lite .service-list.service-animate .service-item::after {
+  animation-duration: 10.5s !important;
+}
+body.motion-off .service-list.service-animate .service-item,
+body.motion-off .service-list.service-animate .service-icon,
+body.motion-off .service-list.service-animate .service-title {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+body.motion-off .service-list.service-animate .service-item::after,
+body.motion-off .service-list.service-animate .service-icon img,
+body.motion-off .service-list.service-animate .service-icon .service-fallback {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-list.service-animate .service-item,
+  .service-list.service-animate .service-icon,
+  .service-list.service-animate .service-title {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .service-list.service-animate .service-item::after,
+  .service-list.service-animate .service-icon img,
+  .service-list.service-animate .service-icon .service-fallback {
+    animation: none !important;
+  }
+}
+
+/* BMKG earthquake popup compact safeguard */
+.earthquake-popup {
+  max-width: min(646px, 65vw);
+  max-height: 66vh;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.earthquake-popup .earthquake-head {
+  gap: 12px;
+}
+.earthquake-popup .earthquake-head span {
+  font-size: clamp(18px, 1.8vw, 28px);
+}
+.earthquake-popup .earthquake-head strong {
+  font-size: clamp(40px, 5.2vw, 68px);
+  line-height: .95;
+}
+.earthquake-popup .earthquake-region {
+  font-size: clamp(18px, 2vw, 26px);
+  line-height: 1.18;
+}
+.earthquake-popup .earthquake-grid {
+  gap: 8px;
+}
+.earthquake-popup .earthquake-grid div {
+  padding: 8px 10px;
+  border-radius: 14px;
+}
+.earthquake-popup .earthquake-grid span,
+.earthquake-popup .earthquake-grid strong,
+.earthquake-popup p,
+.earthquake-popup small {
+  font-size: clamp(12px, 1.08vw, 16px);
+  line-height: 1.2;
+}
+@media (max-width: 900px), (max-height: 560px) {
+  .earthquake-popup {
+    max-width: 72vw;
+    padding: 15px 17px !important;
+  }
+  .earthquake-popup .earthquake-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Premium village reference layout patch: green-gold compact dashboard */
+:root {
+  --premium-green: #005b3f;
+  --premium-green-dark: #003f2d;
+  --premium-gold: #c99a2e;
+  --premium-red: #d90000;
+  --premium-soft: #fffdf7;
+  --premium-line: rgba(0, 91, 63, .14);
+  --theme-accent: var(--premium-green);
+  --theme-accent-dark: var(--premium-green-dark);
+  --theme-accent-rgb: 0, 91, 63;
+}
+
+/* Keep fixed 1920x1080 canvas but make content denser and safer from footer overlap */
+.screen,
+.canvas,
+#screen,
+#displayRoot {
+  overflow: hidden;
+}
+
+.main,
+.board,
+.display-board {
+  overflow: hidden;
+}
+
+/* Global card polish */
+.card,
+.apb-card,
+.profile-card,
+.announce-card,
+.news-card,
+.program-card,
+.service-card,
+.contact-card {
+  border-radius: 18px !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08) !important;
+  border: 1px solid rgba(0, 91, 63, .10) !important;
+  background: rgba(255,255,255,.94) !important;
+  overflow: hidden;
+}
+
+/* Ribbon premium green-gold */
+.card-ribbon,
+.card-ribbon.small {
+  background: linear-gradient(135deg, var(--premium-green-dark), var(--premium-green)) !important;
+  color: #fff !important;
+  border-radius: 0 0 26px 0 !important;
+  box-shadow: inset -4px 0 0 rgba(201,154,46,.18);
+  letter-spacing: .02em;
+}
+.card-ribbon::after,
+.card-ribbon.small::after {
+  border-left-color: var(--premium-gold) !important;
+}
+
+/* Header similar to reference: clean white panel with green top feel */
+.header,
+.top-header,
+.hero-header {
+  border-radius: 0 0 34px 34px !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.08) !important;
+  overflow: hidden;
+}
+
+.villageName,
+#villageName {
+  color: var(--premium-green-dark) !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 3px rgba(255,255,255,.75);
+}
+
+#regionText,
+#sloganText {
+  color: #22382f !important;
+}
+#sloganText {
+  color: #9c6a08 !important;
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* Clock/weather card emphasis */
+.clock-card,
+.time-weather-card,
+.header-clock,
+#clockBox {
+  border-radius: 20px !important;
+  border: 1px solid rgba(201,154,46,.30) !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.10) !important;
+}
+#clockText,
+.clock-time {
+  color: var(--premium-green-dark) !important;
+  font-weight: 900 !important;
+}
+
+/* Compact APB and content scaling */
+.apb-card {
+  min-height: 0 !important;
+}
+
+/* Video Promo Card Styling */
+.video-promo-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0 !important;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.video-promo-card[hidden] {
+  display: none !important;
+}
+
+.video-promo-body {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  flex: 1 1 auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 50px;
+}
+
+#promoVideoPlayer {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border-radius: 16px;
+  background: #000;
+}
+
+.apb-card .apb-total,
+.apb-card .apb-detail,
+.apb-card .apb-chart {
+  transform-origin: center;
+}
+.apb-card .apb-title,
+.apb-card strong {
+  letter-spacing: .01em;
+}
+
+/* Profile should read like compact statistic list */
+.profile-card {
+  min-height: 0 !important;
+}
+.profile-card .profile-row,
+.profile-card .profile-item {
+  border-bottom: 1px solid rgba(0, 91, 63, .10);
+}
+.profile-card .profile-row:last-child,
+.profile-card .profile-item:last-child {
+  border-bottom: none;
+}
+
+/* News/program/service compact alignment */
+.news-card,
+.program-card,
+.service-card,
+.announce-card {
+  min-height: 0 !important;
+}
+.program-card {
+  overflow: hidden;
+}
+.program-card img,
+.program-icon,
+.service-card img,
+.service-icon {
+  object-fit: contain;
+}
+
+.service-card .service-footer,
+.service-footer {
+  background: linear-gradient(135deg, var(--premium-red), #ef1d1d) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Contact bar: horizontal and QR safe */
+.contact-card,
+.contact-section,
+.contact-bar {
+  overflow: hidden !important;
+}
+.qr-box {
+  align-self: center !important;
+  justify-self: center !important;
+  max-height: 92px !important;
+  overflow: hidden !important;
+}
+.qr-canvas,
+#qrCanvas {
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px !important;
+  min-height: 72px !important;
+}
+#qrText {
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+}
+
+/* Footer safe area: not too close to edge */
+.footer {
+  border-radius: 24px 24px 0 0 !important;
+  background: linear-gradient(135deg, var(--premium-green-dark), var(--premium-green)) !important;
+  min-height: 58px !important;
+  padding-bottom: 8px !important;
+  box-sizing: border-box !important;
+}
+.footer-title {
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.94) !important;
+  color: var(--premium-green-dark) !important;
+  font-size: 24px !important;
+  line-height: 1.15 !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.ticker-wrap {
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  min-height: 54px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.running-text {
+  font-weight: 850 !important;
+  color: #b80000 !important;
+  will-change: transform !important;
+}
+.connection-status {
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.94) !important;
+  color: var(--premium-green-dark) !important;
+  font-size: 24px !important;
+  line-height: 1.15 !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Prevent right column clipping */
+.announce-card,
+.service-card {
+  padding-bottom: 8px !important;
+}
+.announce-card * ,
+.service-card * {
+  max-width: 100%;
+}
+
+/* BMKG popup compact final override */
+.earthquake-popup {
+  max-width: min(612px, 63vw) !important;
+  max-height: 63vh !important;
+}
+
+/* 1920x1080 fine tuning if class names are present */
+@media (min-width: 1200px) {
+  .card-ribbon,
+  .card-ribbon.small {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+  }
+
+  .program-card .program-item,
+  .service-card .service-item {
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Small-height safe mode */
+@media (max-height: 650px) {
+  .card,
+  .apb-card,
+  .profile-card,
+  .announce-card,
+  .news-card,
+  .program-card,
+  .service-card,
+  .contact-card {
+    border-radius: 14px !important;
+  }
+  .footer {
+    min-height: 52px !important;
+  }
+  .earthquake-popup {
+    max-height: 60vh !important;
+  }
+}
+
+/* Distinct visual themes final override
+   Reason: previous premium green-gold patch was global, so Default Bersih looked the same.
+   These body-scoped rules intentionally override premium globals. */
+
+/* PREMIUM: keep the premium green-gold reference */
+body.theme-premium-green-gold {
+  --theme-accent: #005b3f;
+  --theme-accent-dark: #003f2d;
+  --theme-accent-rgb: 0, 91, 63;
+}
+body.theme-premium-green-gold .card-ribbon,
+body.theme-premium-green-gold .card-ribbon.small,
+body.theme-premium-green-gold .footer {
+  background: linear-gradient(135deg, #003f2d, #005b3f) !important;
+}
+body.theme-premium-green-gold .footer-title {
+  background: rgba(255,255,255,.94) !important;
+  color: #003f2d !important;
+}
+body.theme-premium-green-gold .service-footer {
+  background: linear-gradient(135deg, #d90000, #ef1d1d) !important;
+}
+body.theme-premium-green-gold #villageName,
+body.theme-premium-green-gold .villageName,
+body.theme-premium-green-gold #clockText,
+body.theme-premium-green-gold .clock-time {
+  color: #003f2d !important;
+}
+body.theme-premium-green-gold #sloganText {
+  color: #9c6a08 !important;
+}
+
+/* DEFAULT BERSIH: neutral, cleaner, no green-gold dominance */
+body.theme-default-clean {
+  --premium-green: #334155;
+  --premium-green-dark: #1e293b;
+  --premium-gold: #64748b;
+  --premium-red: #2563eb;
+  --theme-accent: #475569;
+  --theme-accent-dark: #1e293b;
+  --theme-accent-rgb: 71, 85, 105;
+}
+body.theme-default-clean .card,
+body.theme-default-clean .apb-card,
+body.theme-default-clean .profile-card,
+body.theme-default-clean .announce-card,
+body.theme-default-clean .news-card,
+body.theme-default-clean .program-card,
+body.theme-default-clean .service-card,
+body.theme-default-clean .contact-card {
+  background: rgba(255,255,255,.96) !important;
+  border: 1px solid rgba(100,116,139,.18) !important;
+  box-shadow: 0 4px 10px rgba(15,23,42,.07) !important;
+}
+body.theme-default-clean .card-ribbon,
+body.theme-default-clean .card-ribbon.small {
+  background: linear-gradient(135deg, #475569, #64748b) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+body.theme-default-clean .card-ribbon::after,
+body.theme-default-clean .card-ribbon.small::after {
+  border-left-color: #cbd5e1 !important;
+}
+body.theme-default-clean .footer {
+  background: linear-gradient(135deg, #1e293b, #475569) !important;
+}
+body.theme-default-clean .footer-title {
+  background: rgba(255,255,255,.94) !important;
+  color: #1e293b !important;
+}
+body.theme-default-clean .ticker-wrap {
+  background: rgba(255,255,255,.94) !important;
+}
+body.theme-default-clean .running-text {
+  color: #1e293b !important;
+}
+body.theme-default-clean .connection-status {
+  color: #1e293b !important;
+}
+body.theme-default-clean .service-footer {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+}
+body.theme-default-clean #villageName,
+body.theme-default-clean .villageName,
+body.theme-default-clean #clockText,
+body.theme-default-clean .clock-time {
+  color: #1e293b !important;
+}
+body.theme-default-clean #sloganText {
+  color: #475569 !important;
+}
+body.theme-default-clean .clock-card,
+body.theme-default-clean .time-weather-card,
+body.theme-default-clean .header-clock,
+body.theme-default-clean #clockBox {
+  border: 1px solid rgba(100,116,139,.22) !important;
+  box-shadow: 0 4px 12px rgba(15,23,42,.08) !important;
+}
+
+/* MERAH PUTIH: explicit national red-white visual */
+body.theme-red-white {
+  --premium-green: #d90000;
+  --premium-green-dark: #9f0000;
+  --premium-gold: #ffffff;
+  --premium-red: #d90000;
+  --theme-accent: #d90000;
+  --theme-accent-dark: #9f0000;
+  --theme-accent-rgb: 217, 0, 0;
+}
+body.theme-red-white .card,
+body.theme-red-white .apb-card,
+body.theme-red-white .profile-card,
+body.theme-red-white .announce-card,
+body.theme-red-white .news-card,
+body.theme-red-white .program-card,
+body.theme-red-white .service-card,
+body.theme-red-white .contact-card {
+  background: rgba(255,255,255,.96) !important;
+  border: 1px solid rgba(217,0,0,.16) !important;
+  box-shadow: 0 5px 14px rgba(120,0,0,.08) !important;
+}
+body.theme-red-white .card-ribbon,
+body.theme-red-white .card-ribbon.small {
+  background: linear-gradient(135deg, #9f0000, #d90000) !important;
+  color: #ffffff !important;
+  box-shadow: inset -4px 0 0 rgba(255,255,255,.14) !important;
+}
+body.theme-red-white .card-ribbon::after,
+body.theme-red-white .card-ribbon.small::after {
+  border-left-color: #ffffff !important;
+}
+body.theme-red-white .footer {
+  background: linear-gradient(135deg, #9f0000, #d90000) !important;
+}
+body.theme-red-white .footer-title {
+  background: rgba(255,255,255,.94) !important;
+  color: #9f0000 !important;
+}
+body.theme-red-white .service-footer {
+  background: linear-gradient(135deg, #9f0000, #d90000) !important;
+}
+body.theme-red-white #villageName,
+body.theme-red-white .villageName,
+body.theme-red-white #clockText,
+body.theme-red-white .clock-time {
+  color: #9f0000 !important;
+}
+body.theme-red-white #sloganText {
+  color: #d90000 !important;
+}
+
+/* Contact card: Outer card frame + ribbon header + frameless text-only items */
+.contact-card {
+  padding-top: 51px !important;
+  padding-left: 16px !important;
+  padding-right: 14px !important;
+  padding-bottom: 10px !important;
+  position: relative !important;
+}
+.contact-card .card-ribbon.small {
+  min-width: 230px !important;
+  display: block !important;
+}
+.contact-grid {
+  height: 100% !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 86px !important;
+  gap: 10px !important;
+  align-items: center !important;
+  padding-top: 0 !important;
+}
+.contact-left,
+.contact-middle {
+  min-width: 0 !important;
+  display: grid !important;
+  gap: 4px !important;
+  padding-top: 0 !important;
+  align-content: center !important;
+  justify-content: stretch !important;
+  font-size: 13px !important;
+  line-height: 1.08 !important;
+}
+.contact-left,
+.contact-middle {
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+}
+.contact-item {
+  min-height: 0 !important;
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: 26px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 3px 4px !important;
+  border-radius: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #111 !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  box-shadow: none !important;
+}
+.contact-icon {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 9px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: linear-gradient(135deg, var(--theme-accent-dark, var(--premium-green-dark, #003f2d)), var(--theme-accent, var(--premium-green, #005b3f))) !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  font-weight: 900 !important;
+  letter-spacing: -.02em !important;
+  flex: 0 0 auto !important;
+}
+.contact-copy {
+  min-width: 0 !important;
+  display: block !important;
+  overflow: hidden !important;
+}
+.contact-label {
+  display: block !important;
+  margin-bottom: 2px !important;
+  font-size: 9px !important;
+  line-height: 1 !important;
+  font-weight: 900 !important;
+  letter-spacing: .05em !important;
+  text-transform: uppercase !important;
+  color: var(--theme-accent-dark, var(--premium-green-dark, #003f2d)) !important;
+  opacity: .78 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.contact-copy strong {
+  display: block !important;
+  font-size: 13px !important;
+  line-height: 1.08 !important;
+  font-weight: 900 !important;
+  color: #111 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.contact-phone .contact-copy strong,
+.contact-social .contact-copy strong {
+  font-size: 12px !important;
+}
+.contact-card .qr-box {
+  width: 86px !important;
+  min-width: 86px !important;
+  max-height: none !important;
+  transform: none !important;
+  align-self: center !important;
+  justify-self: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+}
+.contact-card .qr-canvas,
+.contact-card #qrCanvas {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  min-height: 64px !important;
+  padding: 3px !important;
+  border: 2px solid var(--theme-accent, var(--premium-green, #005b3f)) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: 0 2px 5px rgba(0,0,0,.08) !important;
+}
+.contact-card #qrText {
+  max-width: 86px !important;
+  margin-top: 3px !important;
+  font-size: 9px !important;
+  line-height: 1.05 !important;
+  font-weight: 900 !important;
+  color: var(--theme-accent-dark, var(--premium-green-dark, #003f2d)) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Clock digit slots: Fixed tabular width to guarantee 100% ZERO jitter */
+.clock-text {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1 !important;
+  white-space: nowrap !important;
+}
+
+.clock-digit-slot {
+  display: inline-block !important;
+  width: 0.62em !important;
+  text-align: center !important;
+  overflow: hidden !important;
+  height: 1.18em !important;
+  line-height: 1.18em !important;
+  position: relative !important;
+  vertical-align: middle !important;
+}
+
+.clock-digit-inner {
+  display: inline-block !important;
+  width: 100% !important;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* Distinct color for seconds digits */
+.clock-second-slot .clock-digit-inner {
+  color: var(--clock-second-color, #d97706) !important;
+  font-weight: 900 !important;
+}
+
+body.theme-premium-green-gold .clock-second-slot .clock-digit-inner {
+  color: #d97706 !important; /* Rich Amber Gold */
+}
+
+body.theme-default-clean .clock-second-slot .clock-digit-inner {
+  color: #2563eb !important; /* Bright Royal Blue */
+}
+
+body.theme-red-white .clock-second-slot .clock-digit-inner {
+  color: #dc2626 !important; /* Vibrant Indonesian Red */
+}
+

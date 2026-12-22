@@ -1,0 +1,744 @@
+/* Ultra-smooth silky lift up animation per character (naik ke atas per karakter halus) */
+.clock-digit-inner.digit-lift-anim {
+  animation: clockDigitLiftUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes clockDigitLiftUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 75%, 0);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Blinking colon separator (: tanda pemisah tetap kedip) */
+.clock-sep {
+  display: inline-block !important;
+  width: 0.28em !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  animation: clockColonBlink 1s ease-in-out infinite !important;
+}
+
+body.motion-off .clock-sep {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+@keyframes clockColonBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.2;
+    transform: scale(0.92);
+  }
+}
+
+/* Program Unggulan: pastikan tidak ada strip/accent melebar di bawah card. */
+.program-list.program-animate .program-item::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Village Name & Slogan Text: Smooth wave sway per character with clean pure color (No text-shadow / drop-shadow) */
+#villageName,
+.villageName,
+#sloganText,
+.slogan {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  white-space: nowrap;
+}
+
+.wave-char-space {
+  display: inline-block;
+  width: 0.35em;
+}
+
+.wave-char {
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: waveCharSway 10s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform, color;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+body.motion-lite .wave-char {
+  animation-duration: 10s;
+}
+
+body.motion-off .wave-char {
+  animation: none !important;
+  transform: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+@keyframes waveCharSway {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    color: inherit;
+    filter: none !important;
+    text-shadow: none !important;
+  }
+  /* Fluid wave ripple per character with pure color transition */
+  2.5% {
+    transform: translateY(-9px) rotate(-2.5deg) scale(1.08);
+    color: #ef4444;
+    filter: none !important;
+    text-shadow: none !important;
+  }
+  6% {
+    transform: translateY(-3px) rotate(1.5deg) scale(1.04);
+    color: #f59e0b;
+    filter: none !important;
+    text-shadow: none !important;
+  }
+  9.5% {
+    transform: translateY(-1px) rotate(-0.5deg) scale(1.01);
+    color: #dc2626;
+    filter: none !important;
+    text-shadow: none !important;
+  }
+  14%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    color: inherit;
+    filter: none !important;
+    text-shadow: none !important;
+  }
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #villageName,
+  .villageName,
+  #villageName::after,
+  .villageName::after {
+    animation: none !important;
+  }
+}
+
+/* Clock card: jam utama tanpa ikon agar area waktu lebih bersih. */
+.clock-weather-card {
+  width: 760px;
+  padding: 16px 26px !important;
+  gap: 12px !important;
+  border-left: 5px solid #b80000 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(246,248,252,.95) 100%) !important;
+  box-shadow: 0 12px 32px -8px rgba(184,0,0,.09), 0 4px 16px rgba(0,0,0,.04), inset 0 1px 0 rgba(255,255,255,1) !important;
+}
+.clock-weather-card .clock-area {
+  order: 0;
+  min-width: 325px !important;
+  flex: 0 0 325px !important;
+  margin-left: 2px;
+  align-items: flex-start !important;
+}
+.clock-weather-card .clock-text {
+  justify-content: start !important;
+  text-align: left !important;
+  font-size: 64px !important;
+  line-height: .96 !important;
+  letter-spacing: .2px !important;
+  color: #b80000 !important;
+  text-shadow: 0 2px 4px rgba(184,0,0,.08) !important;
+}
+.clock-weather-card .date-text {
+  text-align: left !important;
+  padding-right: 0 !important;
+  font-size: 21px !important;
+  font-weight: 850 !important;
+  color: #1e293b !important;
+  line-height: 1.2 !important;
+  margin-top: 5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  letter-spacing: 0.1px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.clock-weather-card .date-text::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e53935;
+  margin-right: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(229, 57, 53, 0.6);
+  animation: dot-glow 3s infinite ease-in-out;
+}
+.clock-weather-card .vertical-line {
+  order: 0;
+  margin: 0 14px 0 6px;
+  width: 2px !important;
+  height: 78px !important;
+  background: linear-gradient(180deg, rgba(226,232,240,.2) 0%, rgba(184,0,0,.35) 50%, rgba(226,232,240,.2) 100%) !important;
+}
+.clock-weather-card .weather-icon {
+  order: 0;
+  flex: 0 0 66px;
+  width: 66px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.clock-weather-card .weather-icon img {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(234, 88, 12, 0.22)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08)) !important;
+  animation: weather-float 4s infinite ease-in-out;
+}
+.clock-weather-card .weather-area {
+  order: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.clock-weather-card .temperature-text {
+  font-size: 54px !important;
+  font-weight: 900 !important;
+  color: #b80000 !important;
+  text-shadow: 0 2px 4px rgba(184, 0, 0, 0.08) !important;
+  line-height: 1 !important;
+  letter-spacing: -0.5px !important;
+}
+.clock-weather-card .temperature-text .temp-unit {
+  font-size: .72em !important;
+  margin-left: 2px !important;
+  vertical-align: top !important;
+  font-weight: 800 !important;
+  opacity: .9 !important;
+}
+.clock-weather-card .weather-text {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  color: #334155 !important;
+  line-height: 1.2 !important;
+  margin-top: 4px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  letter-spacing: 0.1px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.clock-weather-card .weather-text::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  margin-right: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+  animation: live-pulse 3s infinite ease-in-out;
+}
+.clock-weather-card .weather-text.data-stale::before {
+  background: #f59e0b !important;
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.6) !important;
+}
+
+
+
+/* Profil Wilayah: Stat KPI Widget Layout */
+.profile-list {
+  position: relative;
+  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  height: 100% !important;
+  padding: 4px 0 !important;
+}
+.profile-flow-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+.profile-list.profile-flow-animate .profile-flow-item {
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  animation: profileFlowUpFade 4.9s ease-in-out both;
+  animation-delay: calc(var(--profile-delay, 0) * 120ms);
+}
+.profile-content {
+  min-width: 0;
+  flex: 1;
+}
+
+/* Profil Wilayah: Premium KPI Stat Cards */
+.profile-card .profile-item {
+  display: grid !important;
+  grid-template-columns: 56px 1fr !important;
+  align-items: center !important;
+  column-gap: 12px !important;
+  padding: 8px 12px !important;
+  margin-bottom: 0 !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 248, 252, 0.88) 100%) !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  border-left: 4px solid #b80000 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  min-height: 64px !important;
+}
+.profile-card .profile-icon {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, rgba(254, 242, 242, 0.95) 0%, rgba(244, 215, 215, 0.8) 100%) !important;
+  border: 1px solid rgba(252, 165, 165, 0.4) !important;
+  box-shadow: 0 4px 10px rgba(184, 0, 0, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+.profile-card .profile-icon img {
+  width: 28px !important;
+  height: 28px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 4px rgba(184, 0, 0, 0.22)) !important;
+}
+.profile-card .profile-label {
+  font-size: 13.5px !important;
+  line-height: 1.15 !important;
+  font-weight: 800 !important;
+  color: #64748b !important;
+  text-transform: uppercase !important;
+  letter-spacing: .03em !important;
+  margin-bottom: 2px !important;
+}
+.profile-card .profile-value {
+  font-size: 28px !important;
+  line-height: 1.05 !important;
+  font-weight: 900 !important;
+  color: #0f172a !important;
+  letter-spacing: .01em !important;
+}
+.profile-card .profile-value-textual {
+  font-size: 21px !important;
+  line-height: 1.15 !important;
+  font-weight: 850 !important;
+  color: #1e293b !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.profile-card .profile-value small,
+.profile-card .profile-value-textual small {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #e53935 !important;
+  margin-left: 4px !important;
+}
+.profile-empty {
+  align-self: center;
+  justify-self: center;
+}
+@keyframes profileFlowUpFade {
+  0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+  14%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+body.motion-lite .profile-list.profile-flow-animate .profile-flow-item {
+  animation-duration: 5.2s;
+  animation-delay: calc(var(--profile-delay, 0) * 70ms);
+}
+body.motion-off .profile-list.profile-flow-animate .profile-flow-item {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-list.profile-flow-animate .profile-flow-item {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* Batas visual agar menu tetap rapi: Program 4 item, Layanan 6 item. */
+.program-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.service-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+
+/* GEMPA FULLSCREEN FINAL OVERRIDE
+   Tujuan: popup gempa menutup hampir seluruh layar TV agar terbaca jelas dari jauh.
+   Override ini sengaja diletakkan paling akhir untuk menimpa compact safeguard lama. */
+@keyframes earthquakeShellGlow {
+  0%, 100% {
+    box-shadow: 0 40px 100px -10px rgba(0, 0, 0, 0.75), 0 0 35px rgba(220, 38, 38, 0.5), inset 0 0 30px rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+  50% {
+    box-shadow: 0 50px 120px 0px rgba(0, 0, 0, 0.85), 0 0 60px rgba(245, 158, 11, 0.75), inset 0 0 45px rgba(255, 255, 255, 0.35);
+    border-color: rgba(255, 255, 255, 0.95);
+  }
+}
+
+@keyframes tsunamiAlertPulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.4); border-color: rgba(239, 68, 68, 0.6); }
+  50% { box-shadow: 0 0 28px rgba(239, 68, 68, 0.95); border-color: rgba(255, 255, 255, 0.95); }
+}
+
+.tsunami-alert-box {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.65) 0%, rgba(185, 28, 28, 0.85) 100%) !important;
+  border-color: rgba(239, 68, 68, 0.8) !important;
+  animation: tsunamiAlertPulse 1.5s ease-in-out infinite !important;
+}
+
+.earthquake-popup {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 1408px !important;
+  max-width: calc(100% - 96px) !important;
+  min-height: 656px !important;
+  max-height: calc(100% - 96px) !important;
+  padding: 42px 48px !important;
+  border-radius: 44px !important;
+  z-index: 90 !important;
+  overflow: hidden !important;
+  color: #ffffff !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.28) 0%, transparent 60%),
+    linear-gradient(145deg, rgba(15, 23, 42, 0.97) 0%, rgba(127, 29, 29, 0.97) 48%, rgba(185, 28, 28, 0.98) 100%) !important;
+  border: 4px solid rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(32px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
+  box-shadow: 0 40px 100px -10px rgba(0, 0, 0, 0.75), inset 0 0 30px rgba(255, 255, 255, 0.15) !important;
+  animation: earthquakeShellGlow 3.5s ease-in-out infinite !important;
+  transform: translate(-50%, -50%) scale(0.965) !important;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.38) !important;
+}
+.earthquake-popup.is-visible {
+  opacity: 1 !important;
+  transform: translate(-50%, -50%) scale(1) !important;
+}
+.earthquake-full-shell {
+  height: 100%;
+  min-height: 716px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+}
+.earthquake-topline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.earthquake-badge,
+.earthquake-live {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 68px;
+  padding: 14px 30px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.23);
+  border: 2px solid rgba(255,255,255,.34);
+  font-size: 32px;
+  line-height: 1.05;
+  font-weight: 1000;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.earthquake-live {
+  background: rgba(0,0,0,.18);
+  font-size: 28px;
+}
+.earthquake-main-row {
+  display: grid;
+  grid-template-columns: 480px 1fr;
+  gap: 30px;
+  align-items: stretch;
+}
+.earthquake-magnitude-card,
+.earthquake-location-card {
+  border-radius: 38px;
+  background: rgba(255,255,255,.18);
+  border: 2px solid rgba(255,255,255,.28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+  padding: 34px 38px;
+}
+.earthquake-magnitude-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+@keyframes earthquakeMagnitudeShake {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  5%, 15%, 25%, 35%, 45% { transform: translate(-4px, -2px) scale(1.02); }
+  10%, 20%, 30%, 40% { transform: translate(4px, 2px) scale(1.02); }
+  50% { transform: translate(0, 0) scale(1.1); text-shadow: 0 0 20px rgba(255,255,255,.6), 0 3px 8px rgba(0,0,0,.38); }
+}
+.earthquake-magnitude-card span,
+.earthquake-location-card span {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 29px;
+  line-height: 1.05;
+  font-weight: 950;
+  letter-spacing: .09em;
+  opacity: .92;
+}
+.earthquake-magnitude-card strong {
+  display: block;
+  font-size: 134px;
+  line-height: .86;
+  font-weight: 1000;
+  white-space: nowrap;
+  animation: earthquakeMagnitudeShake 0.8s infinite ease-in-out;
+  transform-origin: center;
+}
+.earthquake-location-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.earthquake-location-card strong {
+  display: block;
+  overflow: hidden;
+  font-size: 62px;
+  line-height: 1; /* Slightly tighter line height to lift bottom */
+  font-weight: 1000;
+  max-height: none; /* Removed height restriction to avoid cutting */
+}
+.earthquake-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.earthquake-info-grid div {
+  min-height: 124px;
+  padding: 20px 24px;
+  border-radius: 28px;
+  background: rgba(255,255,255,.18);
+  border: 2px solid rgba(255,255,255,.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.earthquake-info-grid span {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 23px;
+  line-height: 1.05;
+  font-weight: 950;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  opacity: .88;
+}
+.earthquake-info-grid strong {
+  display: block;
+  overflow: hidden;
+  font-size: 34px;
+  line-height: 1.12;
+  font-weight: 1000;
+  max-height: 2.3em;
+}
+.earthquake-bottom-note {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 28px;
+  border-radius: 28px;
+  background: rgba(0,0,0,.20);
+  border: 2px solid rgba(255,255,255,.22);
+}
+.earthquake-bottom-note strong {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 1000;
+}
+.earthquake-bottom-note span {
+  font-size: 28px;
+  line-height: 1.18;
+  font-weight: 850;
+}
+@media (max-width: 1100px), (max-height: 720px) {
+  .earthquake-popup {
+    width: calc(100% - 42px) !important;
+    max-width: calc(100% - 42px) !important;
+    min-height: 0 !important;
+    max-height: calc(100% - 42px) !important;
+    padding: 26px 28px !important;
+    border-radius: 34px !important;
+  }
+  .earthquake-full-shell { min-height: 0; gap: 14px; }
+  .earthquake-topline { gap: 12px; }
+  .earthquake-badge, .earthquake-live { min-height: 48px; padding: 10px 16px; font-size: clamp(16px, 2.5vw, 24px); }
+  .earthquake-main-row { grid-template-columns: 1fr; gap: 14px; }
+  .earthquake-magnitude-card, .earthquake-location-card { padding: 18px 20px; border-radius: 24px; }
+  .earthquake-magnitude-card strong { font-size: clamp(54px, 12vw, 96px); }
+  .earthquake-location-card strong { font-size: clamp(28px, 5vw, 52px); -webkit-line-clamp: 2; }
+  .earthquake-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .earthquake-info-grid div { min-height: 76px; padding: 12px 14px; border-radius: 18px; }
+  .earthquake-info-grid span { font-size: clamp(12px, 2vw, 18px); }
+  .earthquake-info-grid strong { font-size: clamp(16px, 2.8vw, 26px); }
+  .earthquake-bottom-note { grid-template-columns: 1fr; gap: 5px; padding: 12px 15px; border-radius: 18px; }
+  .earthquake-bottom-note strong { font-size: clamp(16px, 2.6vw, 24px); }
+  .earthquake-bottom-note span { font-size: clamp(14px, 2.2vw, 20px); }
+}
+
+
+/* GEMPA POPUP TEXT SCALE + 30S DEFAULT UI ADJUSTMENT
+   Memperbesar teks isi dan menyesuaikan tinggi card tanpa mengubah logika popup. */
+.earthquake-popup {
+  min-height: 704px !important; /* Reduced 20% from 880px */
+  padding: 45px 51px !important; /* Reduced 20% from 56px 64px */
+}
+.earthquake-full-shell {
+  min-height: 614px !important; /* Reduced 20% from 768px */
+  gap: 22px !important; /* Reduced 20% from 28px */
+}
+.earthquake-badge,
+.earthquake-live {
+  min-height: 60px !important; /* Reduced 20% from 76px */
+  padding: 12px 28px !important;
+  font-size: 21px !important; /* Scaled down proportionally */
+}
+.earthquake-live {
+  font-size: 18px !important;
+}
+.earthquake-main-row {
+  grid-template-columns: 416px 1fr !important; /* Reduced 20% from 520px */
+  gap: 26px !important;
+  min-height: 230px !important; /* Reduced 20% from 286px */
+}
+.earthquake-magnitude-card,
+.earthquake-location-card {
+  min-height: 230px !important;
+  padding: 20px 34px 40px !important; /* Lift content by reducing top and adding safe bottom padding */
+}
+.earthquake-magnitude-card span,
+.earthquake-location-card span {
+  font-size: 24px !important; /* Smaller label */
+  margin-bottom: 10px !important;
+}
+.earthquake-magnitude-card strong {
+  font-size: 92px !important;
+}
+.earthquake-location-card strong {
+  font-size: 42px !important; /* Slightly smaller for better fit */
+  line-height: 1.25 !important; /* Extra vertical space for letters like g, j, y */
+  max-height: none !important;
+}
+.earthquake-info-grid {
+  gap: 16px !important;
+}
+.earthquake-info-grid div {
+  min-height: 118px !important; /* Reduced 20% from 148px */
+  padding: 20px 22px !important;
+  border-radius: 25px !important;
+}
+.earthquake-info-grid span {
+  font-size: 22px !important;
+  margin-bottom: 10px !important;
+}
+.earthquake-info-grid strong {
+  font-size: 26px !important;
+  line-height: 1.08 !important;
+}
+.earthquake-bottom-note {
+  min-height: 74px !important;
+  padding: 20px 26px !important;
+  grid-template-columns: 376px 1fr !important; /* Reduced 20% from 470px */
+}
+.earthquake-bottom-note strong {
+  font-size: 29px !important;
+}
+.earthquake-bottom-note span {
+  font-size: 19px !important;
+  line-height: 1.16 !important;
+}
+@media (max-width: 1100px), (max-height: 720px) {
+  .earthquake-popup {
+    min-height: 0 !important;
+    padding: 26px 28px !important;
+  }
+  .earthquake-full-shell { min-height: 0 !important; gap: 14px !important; }
+  .earthquake-badge,
+  .earthquake-live { min-height: 50px !important; font-size: clamp(17px, 2.6vw, 25px) !important; padding: 10px 16px !important; }
+  .earthquake-main-row { grid-template-columns: 1fr !important; min-height: 0 !important; gap: 14px !important; }
+  .earthquake-magnitude-card,
+  .earthquake-location-card { min-height: 0 !important; padding: 18px 20px !important; }
+  .earthquake-magnitude-card span,
+  .earthquake-location-card span { font-size: clamp(16px, 2.6vw, 25px) !important; margin-bottom: 8px !important; }
+  .earthquake-magnitude-card strong { font-size: clamp(62px, 13vw, 104px) !important; }
+  .earthquake-location-card strong { font-size: clamp(30px, 5vw, 52px) !important; -webkit-line-clamp: none !important; display: block !important; }
+  .earthquake-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .earthquake-info-grid div { min-height: 84px !important; padding: 13px 15px !important; border-radius: 18px !important; }
+  .earthquake-info-grid span { font-size: clamp(13px, 2.2vw, 19px) !important; margin-bottom: 5px !important; }
+  .earthquake-info-grid strong { font-size: clamp(17px, 3vw, 28px) !important; line-height: 1.12 !important; }
+  .earthquake-bottom-note { min-height: 0 !important; grid-template-columns: 1fr !important; padding: 12px 15px !important; }
+  .earthquake-bottom-note strong { font-size: clamp(17px, 2.8vw, 25px) !important; }
+  .earthquake-bottom-note span { font-size: clamp(15px, 2.4vw, 21px) !important; }
+}
+
+
+/* Local icon refresh: all UI/menu icons are image assets stored in /assets/icons. */
+.weather-icon { display: flex; align-items: center; justify-content: center; }
+.weather-icon img { width: 72px; height: 72px; object-fit: contain; display: block; }
+.clock-weather-card .weather-icon img { width: 66px; height: 66px; }
+.total-icon { background: transparent !important; border-radius: 0 !important; }
+.total-icon img { width: 62px; height: 62px; object-fit: contain; display: block; }
+.contact-icon { background: transparent !important; border-radius: 0 !important; padding: 0 !important; }
+.contact-icon img { width: 26px !important; height: 26px !important; object-fit: contain !important; display: block !important; }
+.ip-qr-close img { width: 26px; height: 26px; object-fit: contain; display: block; }
+.profile-icon .fallback-icon,
+.program-icon .program-fallback,
+.service-icon .service-fallback { display: none !important; }
+.logo-badge.has-image { border-color: var(--theme-accent, #b80000); background: #fff; }
+
+
+/* Popup name precise autofit: ukuran nama dihitung dari lebar card nyata. */
+.popup-name-fit,
+.popup-title-fit {
+  max-width: 100%;
+  transform-origin: center center;
+  will-change: font-size, transform;
+}
+
+.data-stale {
+  color: #ff9800 !important;
+  font-weight: 950 !important;
+}
+
+.earthquake-full-shell.data-stale {
+  background: linear-gradient(135deg, rgba(64,64,64,.98), rgba(96,96,96,.96) 52%, rgba(128,128,128,.95)) !important;
+  border-color: rgba(255,152,0,.8) !important;
+}

@@ -1,0 +1,746 @@
+
+.weather-alert-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 10px #f59e0b;
+  animation: live-pulse 1.5s infinite;
+}
+
+.weather-alert-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  text-align: left;
+}
+
+.weather-alert-icon {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.weather-alert-icon img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+
+.weather-alert-text-block {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.weather-alert-text-block strong {
+  display: block;
+  font-size: 32px;
+  line-height: 1.12;
+  font-weight: 950;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.weather-alert-text-block p {
+  margin: 6px 0 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.weather-alert-area {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 750;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.weather-alert-footer {
+  text-align: center;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 16px;
+  font-weight: 850;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.earthquake-popup {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 857px;
+  min-height: 347px;
+  z-index: 9;
+  transform: translate(-50%, -44%) scale(.96);
+  opacity: 0;
+  pointer-events: none;
+  padding: 32px 39px;
+  border-radius: 39px;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(145,0,0,.98), rgba(226,0,0,.96) 52%, rgba(255,132,0,.95));
+  border: 3px solid rgba(255,255,255,.62);
+  box-shadow: 0 16px 42px rgba(92,0,0,.28);
+  transition: opacity .32s ease, transform .32s ease;
+  filter: none;
+  text-shadow: 0 2px 6px rgba(0,0,0,.30);
+}
+.earthquake-popup.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  filter: none;
+}
+.earthquake-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.earthquake-head span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 8px 19px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.24);
+  border: 1px solid rgba(255,255,255,.32);
+  font-size: 22px;
+  font-weight: 950;
+  letter-spacing: .08em;
+}
+.earthquake-head strong {
+  font-size: 84px;
+  line-height: .92;
+  font-weight: 1000;
+}
+.earthquake-region {
+  margin-top: 22px;
+  font-size: 43px;
+  line-height: 1.12;
+  font-weight: 950;
+}
+.earthquake-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 17px;
+  margin-top: 24px;
+}
+.earthquake-grid div {
+  min-height: 89px;
+  padding: 14px 19px;
+  border-radius: 24px;
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.24);
+}
+.earthquake-grid span {
+  display: block;
+  font-size: 18px;
+  font-weight: 850;
+  opacity: .88;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.earthquake-grid strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 950;
+}
+.earthquake-popup p {
+  margin: 22px 0 0;
+  font-size: 30px;
+  line-height: 1.22;
+  font-weight: 850;
+}
+.earthquake-popup small {
+  display: block;
+  margin-top: 17px;
+  font-size: 20px;
+  font-weight: 850;
+  opacity: .92;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-alert-popup, .weather-alert-popup.is-visible,
+  .earthquake-popup, .earthquake-popup.is-visible {
+    transition: none;
+    transform: translate(-50%, -50%);
+    filter: none;
+  }
+  .weather-alert-popup, .weather-alert-popup.is-visible { transform: translate(-50%, 0); }
+}
+
+body.motion-lite .smooth-slide-frame { transition-duration: .24s; }
+body.motion-lite .leader-popup, body.motion-lite .weather-alert-popup, body.motion-lite .earthquake-popup { transition-duration: .22s; }
+
+/* Lightweight default mode for low-end Android TV/WebView. Keeps readability, removes blur/caret/extra slide work. */
+body.motion-lite .slide-enter,
+body.motion-lite .slide-enter.is-active,
+body.motion-lite .slide-leave { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+body.motion-lite .typewriter-number::after { animation: none !important; }
+body.motion-lite .leader-popup,
+body.motion-lite .weather-alert-popup,
+body.motion-lite .earthquake-popup { filter: none !important; }
+body.motion-off *, body.motion-off *::before, body.motion-off *::after { animation: none !important; transition: none !important; }
+
+.ip-qr-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ip-qr-popup.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ip-qr-panel {
+  position: relative;
+  width: 540px;
+  min-height: 640px;
+  border-radius: 36px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(245, 247, 251, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 36px 90px -12px rgba(15, 23, 42, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.9) inset, 0 0 50px rgba(184, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 36px 32px;
+  text-align: center;
+  transform: scale(0.92) translateY(24px);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ip-qr-popup.is-visible .ip-qr-panel {
+  transform: scale(1) translateY(0);
+}
+
+.ip-qr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  margin-bottom: 8px;
+}
+
+.ip-qr-badge::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.ip-qr-title {
+  color: #0f172a;
+  font-size: 28px;
+  font-weight: 950;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+  line-height: 1.1;
+}
+
+.ip-qr-title::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 4px;
+  margin: 10px auto 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b80000 0%, #f59e0b 100%);
+}
+
+.ip-qr-canvas {
+  width: 320px;
+  height: 320px;
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 18px;
+  box-sizing: border-box;
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.12), 0 0 0 2px rgba(184, 0, 0, 0.15);
+  transition: transform 0.3s ease;
+}
+
+.ip-qr-canvas:hover {
+  transform: scale(1.02);
+}
+
+.ip-qr-url {
+  width: 100%;
+  margin-top: 22px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 900;
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.ip-qr-help {
+  margin-top: 12px;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 750;
+}
+
+body.motion-off .ip-qr-popup { transition: none; }
+body.motion-lite .ip-qr-popup { transition-duration: .25s; }
+
+/* QR force-refresh compact renderer */
+.qr-canvas, .ip-qr-canvas {
+  line-height: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.qr-canvas svg, .ip-qr-canvas svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  shape-rendering: crispEdges;
+}
+
+/* QR popup close button and clock right alignment */
+.clock-area { min-width: 292px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+.clock-text { width: 100%; text-align: right; line-height: 1; }
+.date-text { width: 100%; text-align: right; padding-right: 3px; }
+
+.ip-qr-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 50%;
+  background: #ffffff;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+  z-index: 5;
+}
+
+.ip-qr-close:hover {
+  transform: scale(1.08);
+  background: #fee2e2;
+  color: #b80000;
+}
+
+.ip-qr-close:active {
+  transform: scale(0.95);
+}
+
+.ip-qr-close img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Custom icon assets */
+.profile-icon { display: flex; align-items: center; justify-content: center; color: #c40000; font-size: 42px; font-weight: 900; text-align: center; }
+.profile-icon img { width: 46px; height: 46px; object-fit: contain; display: block; }
+.profile-icon .fallback-icon { font-size: 40px; line-height: 1; }
+
+/* Locked clock digits: prevent seconds from shifting layout */
+.clock-text {
+  display: grid;
+  grid-template-columns: 2.05ch .42ch 2.05ch .42ch 2.05ch;
+  justify-content: end;
+  align-items: baseline;
+  column-gap: 0;
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  line-height: 1;
+  white-space: nowrap;
+}
+@keyframes clock-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes dot-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+@keyframes weather-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.04); }
+}
+
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+.clock-part {
+  display: inline-block;
+  width: 2.05ch;
+  min-width: 2.05ch;
+  max-width: 2.05ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+.clock-sep {
+  display: inline-block;
+  width: .42ch;
+  min-width: .42ch;
+  max-width: .42ch;
+  text-align: center;
+  color: #d50000;
+  text-shadow: 0 0 6px rgba(213, 0, 0, 0.3);
+  animation: clock-pulse 2s infinite ease-in-out;
+}
+.clock-part.second {
+  color: #e53935;
+  font-weight: 800;
+}
+
+/* Program unggulan custom icons */
+.program-icon { width: 50px; height: 50px; margin: 0 auto 2px; display: flex; align-items: center; justify-content: center; color: #b80000; font-size: 38px; line-height: 1; }
+.program-icon img { width: 46px; height: 46px; object-fit: contain; display: block; }
+.program-icon .program-fallback { font-size: 34px; line-height: 1; }
+
+/* Program icons resized and aligned to keep text visible */
+.program-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.program-item { padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+.program-title { margin-top: 3px; font-size: 14px; line-height: 1.15; font-weight: 900; color: #0f172a; text-align: center; }
+.program-text { font-size: 11.5px; line-height: 1.2; margin-top: 2px; color: #475569; text-align: center; }
+
+/* Program Unggulan: animasi ringan khusus icon/card.
+   Strip/accent bawah dinonaktifkan agar tampilan cukup hidup dari icon saja.
+   Hanya transform/opacity, tanpa blur, tanpa shadow berat. */
+.program-list.program-animate .program-item {
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px) scale(.985);
+  animation: programItemIn .62s cubic-bezier(.2,.8,.2,1) forwards;
+  animation-delay: calc(var(--program-delay, 0) * 150ms);
+}
+.program-list.program-animate .program-icon {
+  opacity: 0;
+  transform: scale(.88);
+  animation: programIconIn .56s cubic-bezier(.2,.8,.2,1) forwards;
+  animation-delay: calc((var(--program-delay, 0) * 150ms) + 80ms);
+}
+.program-list.program-animate .program-icon img,
+.program-list.program-animate .program-icon .program-fallback {
+  animation: programIconPulse 7.2s ease-in-out infinite;
+  animation-delay: calc((var(--program-delay, 0) * 360ms) + 1.1s);
+}
+.program-list.program-animate .program-title,
+.program-list.program-animate .program-text {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: programTextIn .44s ease-out forwards;
+  animation-delay: calc((var(--program-delay, 0) * 150ms) + 170ms);
+}
+.program-empty {
+  grid-column: 1 / -1;
+  align-self: center;
+  justify-self: center;
+}
+@keyframes programItemIn {
+  from { opacity: 0; transform: translateY(18px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes programIconIn {
+  from { opacity: 0; transform: scale(.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes programTextIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes programIconPulse {
+  0%, 78%, 100% { transform: translateY(0) scale(1); }
+  84% { transform: translateY(-5px) scale(1.08); }
+  90% { transform: translateY(0) scale(1.02); }
+}
+body.motion-lite .program-list.program-animate .program-item,
+body.motion-lite .program-list.program-animate .program-icon,
+body.motion-lite .program-list.program-animate .program-title,
+body.motion-lite .program-list.program-animate .program-text {
+  animation-duration: .32s !important;
+}
+body.motion-lite .program-list.program-animate .program-icon img,
+body.motion-lite .program-list.program-animate .program-icon .program-fallback {
+  animation-duration: 9.5s !important;
+}
+body.motion-off .program-list.program-animate .program-item,
+body.motion-off .program-list.program-animate .program-icon,
+body.motion-off .program-list.program-animate .program-title,
+body.motion-off .program-list.program-animate .program-text {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+body.motion-off .program-list.program-animate .program-icon img,
+body.motion-off .program-list.program-animate .program-icon .program-fallback {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .program-list.program-animate .program-item,
+  .program-list.program-animate .program-icon,
+  .program-list.program-animate .program-title,
+  .program-list.program-animate .program-text {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .program-list.program-animate .program-icon img,
+  .program-list.program-animate .program-icon .program-fallback {
+    animation: none !important;
+  }
+}
+
+/* QR rendered by local library */
+.qr-canvas svg,
+.ip-qr-canvas svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  shape-rendering: crispEdges;
+}
+.qr-error {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #b00000;
+  background: #fff;
+  border-radius: 8px;
+}
+
+/* QR Kanal Informasi Desa readability fix */
+.contact-grid {
+  grid-template-columns: 1fr 1fr 146px;
+  gap: 10px;
+}
+.qr-box {
+  transform: translateY(-30px);
+  width: 146px;
+  min-width: 146px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.qr-canvas {
+  width: 110px;
+  height: 110px;
+  min-width: 110px;
+  min-height: 110px;
+  padding: 4px;
+  background: #fff;
+  border-radius: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.qr-canvas svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  shape-rendering: crispEdges;
+}
+.qr-box span {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.05;
+  max-width: 142px;
+  text-align: center;
+}
+
+.program-text {
+  margin-top: 0;
+  transform: translateY(-35%);
+  min-height: 42px;
+}
+
+/* QR Kanal Informasi Desa: raise position 20% higher */
+.qr-box {
+  transform: translateY(-35px);
+}
+
+/* Profil Desa: equal icon box sizes, including Dusun/RW */
+.profile-item {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  border-bottom: 1px solid #ededed;
+  min-height: 72px;
+}
+.profile-item:last-child { border-bottom: 0; }
+
+.profile-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c40000;
+  font-size: 42px;
+  font-weight: 900;
+  text-align: center;
+}
+.profile-icon img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  display: block;
+}
+.profile-icon .fallback-icon {
+  font-size: 38px;
+  line-height: 1;
+}
+
+/* Layanan Desa custom icons with equal heights */
+.service-item {
+  min-height: 112px;
+  height: 112px;
+  border: 1px solid #e0e0e0;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: 8px 6px 6px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.service-icon {
+  width: 54px;
+  height: 54px;
+  min-width: 54px;
+  min-height: 54px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c40000;
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1;
+}
+.service-icon img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  display: block;
+}
+.service-fallback {
+  font-size: 34px;
+  line-height: 1;
+}
+.service-title {
+  margin-top: 7px;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.15;
+  min-height: 32px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+
+/* Layanan Desa: animasi ringan supaya card terasa hidup.
+   Efek hanya transform/opacity dan pulse pendek, tanpa blur/shadow berat. */
+.service-list.service-animate .service-item {
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(16px) scale(.985);
+  animation: serviceItemIn .58s cubic-bezier(.2,.8,.2,1) forwards;
+  animation-delay: calc(var(--service-delay, 0) * 120ms);
+}
+.service-list.service-animate .service-item::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 5px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--theme-accent, var(--premium-green, #0b7a35));
+  opacity: 0;
+  transform: scaleX(.28);
+  transform-origin: center;
+  animation: serviceAccentPulse 8.4s ease-in-out infinite;
+  animation-delay: calc((var(--service-delay, 0) * 300ms) + 1.1s);
+}
+.service-list.service-animate .service-icon {
+  opacity: 0;
+  transform: scale(.86);
+  animation: serviceIconIn .5s cubic-bezier(.2,.8,.2,1) forwards;
+  animation-delay: calc((var(--service-delay, 0) * 120ms) + 70ms);
+}
+.service-list.service-animate .service-icon img,
+.service-list.service-animate .service-icon .service-fallback {
+  animation: serviceIconPulse 8.4s ease-in-out infinite;
+  animation-delay: calc((var(--service-delay, 0) * 300ms) + 1s);
+}
+.service-list.service-animate .service-title {
+  opacity: 0;
+  transform: translateY(5px);
+  animation: serviceTextIn .38s ease-out forwards;
+  animation-delay: calc((var(--service-delay, 0) * 120ms) + 150ms);
+}
+.service-empty {
+  grid-column: 1 / -1;
+  align-self: center;
+  justify-self: center;
+}
+@keyframes serviceItemIn {
+  from { opacity: 0; transform: translateY(16px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
