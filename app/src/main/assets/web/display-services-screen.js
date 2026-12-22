@@ -57,5 +57,6 @@ function renderServices(items) {
       <div class="service-icon">${getServiceIconHtml(item, index)}</div>
       <div class="service-title">${esc(item.title)}</div>
     </div>`).join('');
+  void serviceList.offsetWidth;
   serviceList.classList.add('service-animate');
 }

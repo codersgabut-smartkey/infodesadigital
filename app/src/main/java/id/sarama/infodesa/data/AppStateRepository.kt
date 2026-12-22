@@ -87,7 +87,14 @@ class AppStateRepository(private val context: Context) {
         val system = json.optJSONObject("system") ?: JSONObject().also { json.put("system", it) }
         val salt = system.optString("adminPinSalt", "")
         val hash = system.optString("adminPinHash", "")
-        if (salt.isNotBlank() && hash.isNotBlank()) return PinSecurity.slowEquals(hash, PinSecurity.hashPin(pin, salt))
+        if (salt.isNotBlank() && hash.isNotBlank()) {
+            val valid = PinSecurity.verifyPin(pin, salt, hash)
+            if (valid && PinSecurity.isLegacyHash(hash)) {
+                PinSecurity.setPinHash(system, pin, pinRandom)
+                saveStateAtomic(json)
+            }
+            return valid
+        }
 
         val legacy = system.optString("adminPin", StateSanitizer.DEFAULT_PIN).ifBlank { StateSanitizer.DEFAULT_PIN }
         val ok = pin == legacy
@@ -215,7 +222,12 @@ class AppStateRepository(private val context: Context) {
     @Synchronized
     fun createBackup(): File {
         ensureStateExists()
-        return backupRestoreService.createBackup()
+        val file = backupRestoreService.createBackup()
+        val json = readStateObject()
+        val system = json.optJSONObject("system") ?: JSONObject().also { json.put("system", it) }
+        system.put("lastBackupAt", System.currentTimeMillis())
+        saveStateAtomic(json)
+        return file
     }
 
     @Synchronized

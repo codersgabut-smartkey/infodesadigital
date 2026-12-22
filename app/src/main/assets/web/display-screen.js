@@ -64,7 +64,7 @@ function resizeStage() {
   if (!stage) return;
   const viewW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || BASE_W);
   const viewH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || BASE_H);
-  const scale = Math.min(viewW / BASE_W, viewH / BASE_H);
+  const scale = Math.min(viewW / BASE_W, viewH / BASE_H) * 0.985;
   stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
 }
 
@@ -106,6 +106,7 @@ function tickClock() {
       weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
     }).format(now);
   }
+  if (typeof updateNightDimMode === 'function') updateNightDimMode(now);
 }
 
 function hashText(value) {
@@ -158,6 +159,7 @@ function resetDisplayRenderCaches() {
   try { if (typeof resetApbRenderCaches === 'function') resetApbRenderCaches(); } catch (_) {}
   try { if (typeof resetServicesRenderCaches === 'function') resetServicesRenderCaches(); } catch (_) {}
   try { if (typeof resetProfileRotation === 'function') resetProfileRotation(); } catch (_) {}
+  try { if (typeof resetContactRenderCache === 'function') resetContactRenderCache(); } catch (_) {}
 }
 
 function consumeDisplayCommand(json) {
@@ -212,9 +214,19 @@ async function loadStatus() {
     if (!response.ok) throw new Error('Status HTTP ' + response.status);
     const status = await response.json();
     lastStatusPayload = status;
-    $('connectionStatus').textContent = status.dataMode || 'Menggunakan Cache';
+    if (typeof renderConnectionStatusDot === 'function') {
+      renderConnectionStatusDot(!!status.online, status.online ? 'Online' : 'Offline / Cache');
+    } else {
+      $('connectionStatus').textContent = status.dataMode || 'Menggunakan Cache';
+    }
   } catch (_) {
-    if (!state) $('connectionStatus').textContent = 'Offline / Menggunakan Cache';
+    if (!state) {
+      if (typeof renderConnectionStatusDot === 'function') {
+        renderConnectionStatusDot(false, 'Offline / Cache');
+      } else {
+        $('connectionStatus').textContent = 'Offline / Menggunakan Cache';
+      }
+    }
   }
 }
 
@@ -449,6 +461,7 @@ function renderHeader(data) {
   const weatherDetails = [weather.condition || weather.status || 'Menunggu BMKG', weather.humidity ? `RH ${weather.humidity}` : '', weather.source === 'BMKG' ? 'BMKG' : ''].filter(Boolean).join(' • ');
   $('weatherText').textContent = weatherDetails || 'Menunggu BMKG';
   $('weatherIcon').innerHTML = weatherIconImageHtml(weather);
+  if (typeof fitHeaderTypography === 'function') fitHeaderTypography();
 }
 
 function applyNewsThumbImages() {
@@ -478,9 +491,10 @@ function renderNews(items) {
   const imageUrl = safeLocalImageUrl(item.imageUrl || '/assets/news-default.webp') || '/assets/news-default.webp';
   const label = item.imageLabel || 'Berita Desa';
   const date = formatIsoLong(item.dateIso, locale) || item.date || '';
+  const dots = typeof slideDotsHtml === 'function' ? slideDotsHtml(list.length, index) : '';
   const html = `<div class="news-slide ${imageUrl ? 'has-photo' : ''}">
     <div class="news-thumb news-thumb-large ${imageUrl ? 'has-photo' : ''}" data-bg="${esc(imageUrl)}"><span>${esc(label)}</span></div>
-    <div class="slide-meta">BERITA ${index + 1}/${list.length}</div>
+    <div class="slide-meta"><span>BERITA ${index + 1}/${list.length}</span>${dots}</div>
     <div class="news-title">${esc(item.title)}</div>
     <div class="news-text">${esc(item.text)}</div>
     <div class="news-date">${esc(date)}</div>
@@ -536,8 +550,18 @@ function renderPrograms(items) {
   programList.classList.add('program-animate');
 }
 
+function isAnnouncementExpired(item) {
+  const raw = String(item?.expiresIso || item?.expiredIso || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
+  const now = correctedNow();
+  const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  return raw < today;
+}
+
 function renderAnnouncements(items) {
-  const list = (Array.isArray(items) ? items : []).filter(item => item && (item.title || item.text || item.dateIso || item.day || item.month || item.year));
+  const list = (Array.isArray(items) ? items : [])
+    .filter(item => item && (item.title || item.text || item.dateIso || item.day || item.month || item.year))
+    .filter(item => !isAnnouncementExpired(item));
   if (!list.length) {
     if (lastAnnouncementSlideKey !== 'empty') {
       $('announcementList').innerHTML = '<div class="empty-slide">Belum ada pengumuman.</div>';
@@ -551,10 +575,11 @@ function renderAnnouncements(items) {
   if (key === lastAnnouncementSlideKey) return;
   lastAnnouncementSlideKey = key;
   const d = dateBoxParts(item);
+  const dots = typeof slideDotsHtml === 'function' ? slideDotsHtml(list.length, index) : '';
   const html = `<div class="announcement-slide">
     <div class="announcement-top">
       <div class="date-box date-box-large"><span class="day">${esc(d.day)}</span><span class="month">${esc(d.month)}</span><span class="year">${esc(d.year)}</span></div>
-      <div class="slide-meta">PENGUMUMAN ${index + 1}/${list.length}</div>
+      <div class="slide-meta"><span>PENGUMUMAN ${index + 1}/${list.length}</span>${dots}</div>
     </div>
     <div class="announcement-title">${esc(item.title)}</div>
     <div class="announcement-text">${esc(item.text)}</div>
@@ -645,7 +670,7 @@ function renderFooter(footer) {
   scheduleRunningTextMeasure(true);
 }
 
-window.addEventListener('resize', () => { resizeStage(); scheduleRunningTextMeasure(true); refitAllPopupNames(); });
+window.addEventListener('resize', () => { resizeStage(); scheduleRunningTextMeasure(true); refitAllPopupNames(); if (typeof fitDisplayTypography === 'function') fitDisplayTypography(); });
 window.addEventListener('keydown', event => { if (event.key === 'Escape') hideIpQrPopup(); });
 resizeStage();
 setInterval(tickClock, 1000);

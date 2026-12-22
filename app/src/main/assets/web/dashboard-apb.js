@@ -50,5 +50,6 @@ function updateApbPreview() {
   apb.expenses.forEach((item, index) => {
     if (percentInputs[index]) percentInputs[index].value = item.percent;
   });
+  if (typeof enhanceApbDeficitWarning === 'function') enhanceApbDeficitWarning();
 }
 

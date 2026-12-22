@@ -12,7 +12,11 @@ function normalizeAdm4Input(value) {
   return code ? code[0] : text;
 }
 function isFilledAdm4(value) { return /^[0-9]{2}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4}$/.test(String(value || '').trim()); }
-function formatRp(value) { return 'Rp. ' + rupiah.format(Number(value || 0)); }
+function formatRp(value) {
+  const n = Math.round(Number(value || 0));
+  const sign = n < 0 ? '-' : '';
+  return 'Rp. ' + sign + formatDigits(Math.abs(n).toString());
+}
 function formatDigits(digits) { return String(digits || '').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 function formatMoneyInputValue(value) {
   const digits = String(value ?? '').replace(/[^0-9]/g, '');

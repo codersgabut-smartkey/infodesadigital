@@ -1,0 +1,153 @@
+/* Modular GPU-friendly animations for Android TV display (transform & opacity only).
+ * Automatically respects body.motion-off, body.motion-lite, and prefers-reduced-motion.
+ */
+
+@keyframes tvCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tvSlideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tvColonPulse {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: .28; }
+}
+
+@keyframes tvWeatherFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes tvRibbonShimmer {
+  0%, 82% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  88% { opacity: .28; }
+  96%, 100% { transform: translateX(340%) skewX(-20deg); opacity: 0; }
+}
+
+@keyframes tvOnlineDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: .72; }
+}
+
+@keyframes tvPopupPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 1. Staggered entrance on initial screen load */
+body:not(.motion-off) .header {
+  animation: tvCardEnter .45s cubic-bezier(.22, .61, .36, 1) both;
+}
+body:not(.motion-off) .left-col .card:nth-child(1) {
+  animation: tvCardEnter .5s .06s cubic-bezier(.22, .61, .36, 1) both;
+}
+body:not(.motion-off) .left-col .card:nth-child(2) {
+  animation: tvCardEnter .5s .12s cubic-bezier(.22, .61, .36, 1) both;
+}
+body:not(.motion-off) .middle-col .card:nth-child(1) {
+  animation: tvCardEnter .5s .10s cubic-bezier(.22, .61, .36, 1) both;
+}
+body:not(.motion-off) .middle-col .card:nth-child(2) {
+  animation: tvCardEnter .5s .16s cubic-bezier(.22, .61, .36, 1) both;
+}
+body:not(.motion-off) .middle-col .card:nth-child(3) {
+  animation: tvCardEnter .5s .22s cubic-bezier(.22, .61, .36, 1) both;
+}
+body:not(.motion-off) .right-col .card:nth-child(1) {
+  animation: tvCardEnter .5s .14s cubic-bezier(.22, .61, .36, 1) both;
+}
+body:not(.motion-off) .right-col .card:nth-child(2) {
+  animation: tvCardEnter .5s .20s cubic-bezier(.22, .61, .36, 1) both;
+}
+body:not(.motion-off) .footer {
+  animation: tvCardEnter .45s .24s cubic-bezier(.22, .61, .36, 1) both;
+}
+
+/* 2. Smooth slide transitions for News & Announcements */
+body:not(.motion-off) .news-slide,
+body:not(.motion-off) .announcement-slide {
+  animation: tvSlideUpFade .42s cubic-bezier(.22, .61, .36, 1) both;
+}
+
+/* 3. Alive clock separator & gentle weather float */
+body:not(.motion-off) .clock-sep {
+  display: inline-block;
+  animation: tvColonPulse 1s steps(1, end) infinite;
+}
+body:not(.motion-off):not(.motion-lite) .weather-icon img {
+  animation: tvWeatherFloat 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* 4. Subtle ribbon shimmer sweep & online dot pulse */
+body:not(.motion-off):not(.motion-lite) .card-ribbon {
+  overflow: hidden;
+}
+body:not(.motion-off):not(.motion-lite) .card-ribbon::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
+  pointer-events: none;
+  animation: tvRibbonShimmer 12s ease-in-out infinite;
+}
+body:not(.motion-off) .conn-dot.online {
+  animation: tvOnlineDotPulse 2.4s ease-in-out infinite;
+}
+
+/* 5. Responsive popup entrances (BMKG alerts & leader/official popups) */
+body:not(.motion-off) .weather-alert-popup.is-visible,
+body:not(.motion-off) .earthquake-popup.is-visible,
+body:not(.motion-off) .leader-popup.is-visible {
+  animation: tvPopupPop .36s cubic-bezier(.22, .61, .36, 1) both;
+}
+
+/* Full accessibility / low-end safeguard */
+body.motion-off *,
+body.motion-off *::before,
+body.motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .card,
+  .footer,
+  .news-slide,
+  .announcement-slide,
+  .clock-sep,
+  .weather-icon img,
+  .card-ribbon::after,
+  .conn-dot.online,
+  .weather-alert-popup.is-visible,
+  .earthquake-popup.is-visible,
+  .leader-popup.is-visible {
+    animation: none !important;
+  }
+}

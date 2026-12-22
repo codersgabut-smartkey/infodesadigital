@@ -161,10 +161,19 @@ async function api(path, options = {}) {
   }
   const json = await response.json().catch(() => ({}));
   if (response.status === 401 || response.status === 403) {
+    const errText = String(json.error || '');
+    if (response.status === 403 && /PIN default/i.test(errText)) {
+      if (state && typeof ensurePinUnlockMenu === 'function') {
+        activeMenu = 'Sistem';
+        renderMenus();
+        renderContent();
+      }
+      throw new Error(errText || 'Ganti PIN default terlebih dahulu di menu Sistem.');
+    }
     adminToken = '';
     sessionStorage.removeItem('desa_admin_token');
     showLogin('Sesi admin habis. Login ulang.');
-    throw new Error(json.error || 'Akses ditolak');
+    throw new Error(errText || 'Akses ditolak');
   }
   if (!response.ok || json.ok === false) throw new Error(json.error || json.message || 'Request gagal');
   return json;
@@ -175,6 +184,7 @@ function showLogin(message = '') {
   $('sidebar').classList.add('locked');
   $('mainApp').classList.add('locked');
   $('loginMessage').textContent = message;
+  if ($('pinInput')) $('pinInput').value = '';
   setTimeout(() => $('pinInput')?.focus(), 50);
 }
 
@@ -195,6 +205,7 @@ async function login(pin) {
   if (!response.ok || !json.ok) throw new Error(json.error || 'Login gagal');
   adminToken = json.token;
   sessionStorage.setItem('desa_admin_token', adminToken);
+  if ($('pinInput')) $('pinInput').value = '';
   hideLogin();
   await loadInitial();
   if (json.mustChangePin) {
@@ -204,6 +215,20 @@ async function login(pin) {
     toast('PIN default masih aktif. Ganti PIN minimal 6 digit angka.');
   }
 }
+
+async function logoutAdmin() {
+  try {
+    if (adminToken) {
+      await fetch('/api/logout', { method: 'POST', headers: authHeaders() });
+    }
+  } catch (_) {}
+  adminToken = '';
+  sessionStorage.removeItem('desa_admin_token');
+  setDashboardDirty(false);
+  showLogin('Anda telah keluar.');
+}
+
+$('logoutBtn')?.addEventListener('click', logoutAdmin);
 
 $('loginForm').addEventListener('submit', event => {
   event.preventDefault();
@@ -341,6 +366,7 @@ function renderContent() {
     bindDirtyTracking();
     if (activeMenu === 'Sistem' || activeMenu === 'Kesehatan Sistem') refreshStatus();
     if (activeMenu === 'Sistem' && typeof refreshUpdateInfo === 'function') refreshUpdateInfo();
+    if (typeof applyMenuEnhancements === 'function') applyMenuEnhancements(activeMenu);
   } catch (error) {
     console.error('Dashboard menu render error:', activeMenu, error);
     $('content').innerHTML = panel('Menu gagal dibuka', 'Ada data atau komponen menu yang belum valid.', `

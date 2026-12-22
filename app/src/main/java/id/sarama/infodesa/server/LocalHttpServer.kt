@@ -223,6 +223,10 @@ class LocalHttpServer(
                 }
             }
             method == "POST" && path == "/api/login" -> handleLogin(socket, body)
+            method == "POST" && path == "/api/logout" -> {
+                authManager.revokeToken(headers)
+                responseWriter.sendJson(socket, 200, JSONObject().put("ok", true).put("message", "Berhasil keluar."))
+            }
             method == "GET" && path == "/api/state" -> {
                 bmkgAutoSync.trigger()
                 val state = JSONObject(repository.getPublicCalculatedState())
@@ -297,11 +301,12 @@ class LocalHttpServer(
     }
 
     private fun handleLogin(socket: Socket, body: String) {
+        val clientKey = socket.inetAddress?.hostAddress ?: "unknown"
         val pin = HttpRequestReader.parseJsonOrEmpty(body).optString("pin")
-        if (!authManager.canAttemptLogin()) {
+        if (!authManager.canAttemptLogin(clientKey)) {
             responseWriter.sendJson(socket, 429, JSONObject().put("ok", false).put("error", "Terlalu banyak percobaan PIN salah. Coba lagi beberapa saat."))
         } else if (repository.verifyAdminPin(pin)) {
-            authManager.recordLoginSuccess()
+            authManager.recordLoginSuccess(clientKey)
             val token = authManager.createToken()
             responseWriter.sendJson(
                 socket,
@@ -313,7 +318,7 @@ class LocalHttpServer(
                     .put("mustChangePin", repository.isPinChangeRequired())
             )
         } else {
-            authManager.recordLoginFailure()
+            authManager.recordLoginFailure(clientKey)
             responseWriter.sendJson(socket, 403, JSONObject().put("ok", false).put("error", "PIN salah"))
         }
     }
@@ -429,7 +434,7 @@ class LocalHttpServer(
     private fun requiresAdminMutation(method: String, path: String): Boolean {
         if (method != "POST") return false
         if (!path.startsWith("/api/")) return false
-        return path != "/api/login"
+        return path != "/api/login" && path != "/api/logout"
     }
 
     private fun maxBodyBytesForRoute(method: String, path: String): Long {

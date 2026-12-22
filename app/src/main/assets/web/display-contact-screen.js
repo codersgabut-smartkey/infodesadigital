@@ -40,16 +40,27 @@ function combinedContactValue(primary, secondary) {
   return first || second || '';
 }
 
+let lastContactRenderKey = '';
+
+function resetContactRenderCache() {
+  lastContactRenderKey = '';
+}
+
 function renderContact(contact) {
   const data = contact || {};
   const socialMedia = data.socialMedia || data.social || data.instagram || data.facebook || '';
+  const qrText = data.qrText || 'Scan QR Code';
+  const qrValue = data.qrValue || data.website || data.email || data.mobile || data.phone || socialMedia || 'Papan Informasi Desa';
+  const key = JSON.stringify([data.phone || '', data.mobile || '', data.email || '', data.website || '', socialMedia, qrText, qrValue]);
+  if (key === lastContactRenderKey) return;
+  lastContactRenderKey = key;
+
   $('contactLeft').innerHTML = `
     ${contactItem('phone', 'Telepon / WhatsApp', combinedContactValue(data.phone, data.mobile), 'contact-phone')}
     ${contactItem('email', 'Email', data.email, 'contact-email')}`;
   $('contactMiddle').innerHTML = `
     ${contactItem('website', 'Website', data.website, 'contact-website')}
     ${contactItem('social', 'Sosial Media', socialMedia, 'contact-social')}`;
-  $('qrText').textContent = data.qrText || 'Scan QR Code';
-  const qrValue = data.qrValue || data.website || data.email || data.mobile || data.phone || socialMedia || 'Papan Informasi Desa';
-  renderQrCode(qrValue, 'qrCanvas', { cellSize: 6, margin: 4, maxTextLength: 42 });
+  $('qrText').textContent = qrText;
+  renderQrCode(qrValue, 'qrCanvas', { cellSize: 6, margin: 4, maxTextLength: 120 });
 }

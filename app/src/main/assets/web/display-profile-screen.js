@@ -49,12 +49,14 @@ function profilePageHtml(list) {
     const valueClass = isTextualProfileValue(item) ? 'profile-value profile-value-textual' : 'profile-value';
     const label = String(item?.label || '').trim() || 'Data Wilayah';
     const value = String(item?.value || '').trim() || '-';
+    const suffixText = String(item.suffix || '').trim();
+    const suffixHtml = suffixText ? ` <small>${esc(suffixText)}</small>` : '';
     return `
     <div class="profile-item profile-flow-item" style="--profile-delay:${index};">
       <div class="profile-icon">${getProfileIconHtml(item, index)}</div>
       <div class="profile-content">
         <div class="profile-label">${esc(label)}</div>
-        <div class="${valueClass}">${esc(value)} <small>${esc(item.suffix || '')}</small></div>
+        <div class="${valueClass}">${esc(value)}${suffixHtml}</div>
       </div>
     </div>`;
   }).join('');
@@ -67,7 +69,10 @@ function mountProfilePage(profileList, items) {
   const start = profilePageIndex * PROFILE_PAGE_SIZE;
   const pageItems = items.slice(start, start + PROFILE_PAGE_SIZE);
   profileList.classList.remove('profile-flow-animate');
-  profileList.innerHTML = profilePageHtml(pageItems);
+  const pageDots = totalPages > 1 && typeof slideDotsHtml === 'function'
+    ? `<div class="profile-page-dots">${slideDotsHtml(totalPages, profilePageIndex)}</div>`
+    : '';
+  profileList.innerHTML = profilePageHtml(pageItems) + pageDots;
   void profileList.offsetWidth;
   profileList.classList.add('profile-flow-animate');
 }

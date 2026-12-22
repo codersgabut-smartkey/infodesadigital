@@ -1,5 +1,5 @@
-var apbTypewriterState = {};
-var apbTypewriterTimer = null;
+var apbCountState = {};
+var apbCountRaf = null;
 var apbPercentState = {};
 var apbPercentRaf = null;
 var apbDonutState = null;
@@ -14,17 +14,21 @@ function resetApbRenderCaches() {
   lastExpenseDataKey = '';
   lastExpenseSlideKey = '';
   lastApbDonutTotalKey = '';
-  apbTypewriterState = {};
+  apbCountState = {};
   apbPercentState = {};
   apbDonutState = null;
 }
-
 
 /* BMKG: display hanya merender cache dari backend lokal. Fetch langsung ke internet sengaja dimatikan agar ADM4 satu sumber dari dashboard dan layar tetap stabil saat offline. */
 
 function $(id) { return document.getElementById(id); }
 function esc(value) { return String(value ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function formatRp(value) { return 'Rp. ' + rupiah.format(Number(value || 0)); }
+function formatDots(value) {
+  const n = Math.round(Number(value || 0));
+  const sign = n < 0 ? '-' : '';
+  return sign + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+function formatRp(value) { return 'Rp. ' + formatDots(value); }
 function two(value) { return String(value).padStart(2, '0'); }
 function numVal(value) { return Number(String(value ?? '').replace(/[^0-9-]/g, '')) || 0; }
 function clamp01(value) { return Math.max(0, Math.min(1, Number(value || 0))); }
@@ -32,8 +36,8 @@ function easeOutQuart(value) { const t = clamp01(value); return 1 - Math.pow(1 -
 function easeInOutCubic(value) { const t = clamp01(value); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
 function motionMode() {
-  const mode = String(state?.display?.motionMode || 'lite').trim().toLowerCase();
-  return ['normal', 'lite', 'off'].includes(mode) ? mode : 'lite';
+  const mode = String(state?.display?.motionMode || 'normal').trim().toLowerCase();
+  return ['normal', 'lite', 'off'].includes(mode) ? mode : 'normal';
 }
 
 function isMotionOff() {
@@ -45,87 +49,79 @@ function isMotionLite() {
 }
 
 function applyMotionMode(data) {
-  const mode = String(data?.display?.motionMode || 'lite').trim().toLowerCase();
+  const mode = String(data?.display?.motionMode || 'normal').trim().toLowerCase();
   document.body.classList.remove('motion-normal', 'motion-lite', 'motion-off');
-  document.body.classList.add(['normal', 'lite', 'off'].includes(mode) ? `motion-${mode}` : 'motion-lite');
+  document.body.classList.add(['normal', 'lite', 'off'].includes(mode) ? `motion-${mode}` : 'motion-normal');
 }
 
-
-
-function startApbTypewriterTimer() {
-  if (apbTypewriterTimer) return;
-  apbTypewriterTimer = setInterval(tickApbTypewriterNumbers, 80);
+function startApbCountTimer() {
+  if (apbCountRaf) return;
+  apbCountRaf = requestAnimationFrame(tickApbCountNumbers);
 }
 
-function apbTypewriterPrefix(target) {
-  return target.startsWith('Rp. ') ? 'Rp. ' : '';
-}
-
-function setApbTypewriterNumber(id, targetText, options = {}) {
+function setApbTypewriterNumber(id, targetTextOrValue, options = {}) {
   const element = $(id);
   if (!element) return;
-  const target = String(targetText || 'Rp. 0');
-  if (isMotionOff() || isMotionLite()) {
-    delete apbTypewriterState[id];
-    element.textContent = target;
+  const targetNum = typeof targetTextOrValue === 'number'
+    ? Math.round(targetTextOrValue)
+    : numVal(targetTextOrValue);
+  const formatted = formatRp(targetNum);
+
+  if (isMotionOff()) {
+    delete apbCountState[id];
+    element.textContent = formatted;
     return;
   }
-  const prefix = apbTypewriterPrefix(target);
+
   const restart = options.restart === true;
-  element.classList.add('typewriter-number');
-  element.dataset.typewriterTarget = target;
+  element.classList.add('apb-number-anim');
+  element.dataset.targetValue = String(targetNum);
 
-  const current = apbTypewriterState[id];
-  if (!restart && current && current.target === target) {
-    const minIndex = prefix.length || 1;
-    const safeIndex = Math.max(minIndex, Math.min(target.length, current.index || minIndex));
-    element.textContent = current.phase === 'hold' ? target : target.slice(0, safeIndex);
-    startApbTypewriterTimer();
+  const current = apbCountState[id];
+  if (!restart && current && current.target === targetNum) {
+    element.textContent = formatRp(current.value ?? targetNum);
+    if (current.phase !== 'done') startApbCountTimer();
     return;
   }
 
-  apbTypewriterState[id] = {
-    target,
-    prefix,
-    index: prefix.length,
-    phase: 'typing',
-    holdUntil: 0
+  apbCountState[id] = {
+    target: targetNum,
+    value: 0,
+    startAt: Date.now(),
+    duration: isMotionLite() ? 900 : 1400,
+    phase: 'counting'
   };
-  element.textContent = prefix || target.slice(0, 1);
-  startApbTypewriterTimer();
+  element.textContent = formatRp(0);
+  startApbCountTimer();
 }
 
-function tickApbTypewriterNumbers() {
+function tickApbCountNumbers() {
+  apbCountRaf = null;
   const now = Date.now();
-  Object.keys(apbTypewriterState).forEach(id => {
-    const item = apbTypewriterState[id];
+  let active = false;
+  Object.keys(apbCountState).forEach(id => {
+    const item = apbCountState[id];
     const element = $(id);
-    if (!item || !element) return;
-    const target = item.target || 'Rp. 0';
-    const prefix = item.prefix || apbTypewriterPrefix(target);
-
-    if (item.phase === 'hold') {
-      if (isMotionLite()) return;
-      if (now < item.holdUntil) return;
-      item.phase = 'reset';
-    }
-
-    if (item.phase === 'reset') {
-      item.index = prefix.length;
-      element.textContent = prefix || target.slice(0, 1);
-      item.phase = 'typing';
+    if (!item || !element) {
+      delete apbCountState[id];
       return;
     }
-
-    item.index = Math.min(target.length, item.index + (isMotionLite() ? 2 : 1));
-    element.textContent = target.slice(0, item.index);
-
-    if (item.index >= target.length) {
-      element.textContent = target;
-      item.phase = 'hold';
-      item.holdUntil = now + (isMotionLite() ? 6000 : 1800);
+    if (item.phase === 'done') {
+      element.textContent = formatRp(item.target);
+      return;
+    }
+    active = true;
+    const progress = clamp01((now - item.startAt) / item.duration);
+    const eased = easeOutQuart(progress);
+    item.value = Math.round(item.target * eased);
+    element.textContent = formatRp(item.value);
+    if (progress >= 1) {
+      item.value = item.target;
+      item.phase = 'done';
+      element.textContent = formatRp(item.target);
     }
   });
+  if (active) apbCountRaf = requestAnimationFrame(tickApbCountNumbers);
 }
 
 function startApbPercentTimer() {
@@ -137,7 +133,7 @@ function setApbPercentCounter(id, targetPercent, options = {}) {
   const element = $(id);
   if (!element) return;
   const target = Math.max(0, Math.min(100, Number(targetPercent || 0)));
-  if (isMotionOff() || isMotionLite()) {
+  if (isMotionOff()) {
     delete apbPercentState[id];
     element.textContent = Math.round(target) + '%';
     return;
@@ -149,7 +145,7 @@ function setApbPercentCounter(id, targetPercent, options = {}) {
   const current = apbPercentState[id];
   if (!restart && current && current.target === target) {
     element.textContent = Math.round(current.value ?? 0) + '%';
-    startApbPercentTimer();
+    if (current.phase !== 'done') startApbPercentTimer();
     return;
   }
 
@@ -157,11 +153,8 @@ function setApbPercentCounter(id, targetPercent, options = {}) {
     target,
     value: 0,
     startAt: Date.now(),
-    duration: isMotionLite() ? Math.max(650, Math.min(1400, 650 + target * 6)) : Math.max(1100, Math.min(2400, 1100 + target * 11)),
-    phase: 'counting',
-    holdUntil: 0,
-    rewindStartAt: 0,
-    rewindDuration: 520
+    duration: isMotionLite() ? 900 : Math.max(1000, Math.min(1800, 900 + target * 8)),
+    phase: 'counting'
   };
   element.textContent = '0%';
   startApbPercentTimer();
@@ -178,23 +171,11 @@ function tickApbPercentCounters() {
       delete apbPercentState[id];
       return;
     }
-
-    active = true;
-    if (item.phase === 'hold') {
+    if (item.phase === 'done') {
       element.textContent = Math.round(item.target) + '%';
-      if (isMotionLite()) return;
-      if (now < item.holdUntil) return;
-      item.phase = 'reset';
-    }
-
-    if (item.phase === 'reset') {
-      item.value = 0;
-      item.startAt = now;
-      item.phase = 'counting';
-      element.textContent = '0%';
       return;
     }
-
+    active = true;
     const elapsed = now - item.startAt;
     const progress = clamp01(elapsed / item.duration);
     const eased = easeOutQuart(progress);
@@ -203,15 +184,13 @@ function tickApbPercentCounters() {
 
     if (progress >= 1) {
       item.value = item.target;
-      item.phase = 'hold';
-      item.holdUntil = now + 2200;
+      item.phase = 'done';
       element.textContent = Math.round(item.target) + '%';
     }
   });
 
   if (active) apbPercentRaf = requestAnimationFrame(tickApbPercentCounters);
 }
-
 
 function startApbDonutTimer() {
   if (apbDonutRaf) return;
@@ -230,7 +209,7 @@ function apbDonutGradient(value, fallbackColor, segments = []) {
 
   if (!usableSegments.length) {
     const deg = maxDeg;
-    return `conic-gradient(${fallbackColor || '#d00000'} 0deg ${deg}deg, #ececec ${deg}deg 360deg)`;
+    return `conic-gradient(${fallbackColor || '#d00000'} 0deg ${deg}deg, #e5e7eb ${deg}deg 360deg)`;
   }
 
   const stops = [];
@@ -246,7 +225,7 @@ function apbDonutGradient(value, fallbackColor, segments = []) {
     remaining -= visibleDeg;
   });
 
-  if (cursor < 360) stops.push(`#ececec ${cursor.toFixed(2)}deg 360deg`);
+  if (cursor < 360) stops.push(`#e5e7eb ${cursor.toFixed(2)}deg 360deg`);
   return `conic-gradient(${stops.join(', ')})`;
 }
 
@@ -254,6 +233,20 @@ function paintApbDonut(value, color, segments = []) {
   const donut = $('donut');
   if (!donut) return;
   donut.style.background = apbDonutGradient(value, color, segments);
+  const centerPct = $('donutPercent');
+  if (centerPct) centerPct.textContent = `${Math.round(Math.max(0, Math.min(100, Number(value || 0))))}%`;
+}
+
+function ensureDonutCenterLayout(year) {
+  const donut = $('donut');
+  if (!donut) return;
+  let center = donut.querySelector('.donut-center');
+  if (!center) {
+    donut.innerHTML = `<div class="donut-center"><span class="donut-label">APBDesa</span><strong id="donutPercent" class="donut-pct">0%</strong><span id="donutYear" class="donut-year">${esc(year || '')}</span></div>`;
+  } else {
+    const yearEl = $('donutYear');
+    if (yearEl) yearEl.textContent = year || '';
+  }
 }
 
 function setApbDonutProgress(targetPercent, color, options = {}) {
@@ -262,7 +255,7 @@ function setApbDonutProgress(targetPercent, color, options = {}) {
   const target = Math.max(0, Math.min(100, Number(targetPercent || 0)));
   const fillColor = color || '#d00000';
   const segments = Array.isArray(options.segments) ? options.segments : [];
-  if (isMotionOff() || isMotionLite()) {
+  if (isMotionOff()) {
     apbDonutState = null;
     paintApbDonut(target, fillColor, segments);
     return;
@@ -271,7 +264,7 @@ function setApbDonutProgress(targetPercent, color, options = {}) {
   const restart = options.restart === true;
 
   if (!restart && apbDonutState && apbDonutState.target === target && apbDonutState.color === fillColor && apbDonutState.segmentsKey === segmentsKey) {
-    startApbDonutTimer();
+    if (apbDonutState.phase !== 'done') startApbDonutTimer();
     return;
   }
 
@@ -282,7 +275,7 @@ function setApbDonutProgress(targetPercent, color, options = {}) {
     segmentsKey,
     value: 0,
     startAt: Date.now(),
-    duration: isMotionLite() ? Math.max(700, Math.min(1500, 700 + target * 6)) : Math.max(1300, Math.min(2600, 1300 + target * 12)),
+    duration: isMotionLite() ? 1050 : Math.max(1200, Math.min(2200, 1100 + target * 10)),
     phase: 'counting',
     holdUntil: 0,
     rewindStartAt: 0,
@@ -299,9 +292,17 @@ function tickApbDonutProgress() {
   const now = Date.now();
   const item = apbDonutState;
 
+  if (item.phase === 'done') {
+    paintApbDonut(item.target, item.color, item.segments);
+    return;
+  }
+
   if (item.phase === 'hold') {
     paintApbDonut(item.target, item.color, item.segments);
-    if (isMotionLite()) return;
+    if (isMotionLite()) {
+      item.phase = 'done';
+      return;
+    }
     if (now < item.holdUntil) {
       apbDonutRaf = requestAnimationFrame(tickApbDonutProgress);
       return;
@@ -333,14 +334,14 @@ function tickApbDonutProgress() {
 
   if (progress >= 1) {
     item.value = item.target;
-    item.phase = 'hold';
-    item.holdUntil = now + 2400;
+    item.phase = isMotionLite() ? 'done' : 'hold';
+    item.holdUntil = now + 3800;
     paintApbDonut(item.target, item.color, item.segments);
+    if (isMotionLite()) return;
   }
 
   apbDonutRaf = requestAnimationFrame(tickApbDonutProgress);
 }
-
 
 function buildApbDonutSegments(expenses, calc) {
   const totalExpense = Math.max(0, Number(calc.totalExpense || 0));
@@ -358,65 +359,78 @@ function renderApb(apb) {
   const calc = calculateApbLocal(apb);
   const expenses = apb.expenses || [];
   $('apbYear').textContent = apb.year || '';
-  $('donutYear').textContent = apb.year || '';
-  setApbTypewriterNumber('totalIncome', formatRp(calc.totalIncome));
-  setApbTypewriterNumber('totalExpense', formatRp(calc.totalExpense));
+  ensureDonutCenterLayout(apb.year || '');
+  setApbTypewriterNumber('totalIncome', calc.totalIncome);
+  setApbTypewriterNumber('totalExpense', calc.totalExpense);
   $('apbSource').textContent = 'Sumber: ' + (apb.source || '-');
-
-  const donutSegments = buildApbDonutSegments(expenses, calc);
-  const donutTotalColor = colors[0] || '#d00000';
-  const donutTotalKey = `${calc.totalIncome}|${calc.totalExpense}|${calc.percentTotal}|${JSON.stringify(donutSegments.map(item => [item.color, Math.round(item.percent * 1000) / 1000]))}`;
-  const donutTotalChanged = donutTotalKey !== lastApbDonutTotalKey;
-  lastApbDonutTotalKey = donutTotalKey;
-  setApbDonutProgress(calc.percentTotal, donutTotalColor, { restart: donutTotalChanged, segments: donutSegments });
 
   const shownExpenses = expenses
     .filter(item => item && (item.category || numVal(item.amount) || Number(item.percent || 0)))
     .slice(0, 6);
   const expenseDataKey = JSON.stringify(shownExpenses.map(item => [item.category || '', numVal(item.amount), Number(item.percent || 0)]));
 
+  const activeIndex = shownExpenses.length ? slideIndexFor(shownExpenses, Math.floor(slideIntervalMs() / 3)) : 0;
+  const activeItem = shownExpenses[activeIndex] || shownExpenses[0];
+  const expenseSlideKey = `${expenseDataKey}|${activeIndex}`;
+  const expenseChanged = expenseDataKey !== lastExpenseDataKey;
+  const slideChanged = expenseSlideKey !== lastExpenseSlideKey;
+
+  const donutSegments = buildApbDonutSegments(expenses, calc);
+  const donutTotalColor = colors[0] || '#d00000';
+  const donutTotalKey = `${calc.totalIncome}|${calc.totalExpense}|${calc.percentTotal}|${JSON.stringify(donutSegments.map(item => [item.color, Math.round(item.percent * 1000) / 1000]))}`;
+  const donutTotalChanged = donutTotalKey !== lastApbDonutTotalKey;
+  lastApbDonutTotalKey = donutTotalKey;
+  setApbDonutProgress(calc.percentTotal, donutTotalColor, { restart: donutTotalChanged || slideChanged, segments: donutSegments });
+
   if (!shownExpenses.length) {
     if (lastExpenseRenderKey !== 'empty') {
       lastExpenseRenderKey = 'empty';
       lastExpenseDataKey = '';
       lastExpenseSlideKey = '';
-      Object.keys(apbTypewriterState).filter(key => key.startsWith('expenseRp')).forEach(key => delete apbTypewriterState[key]);
+      Object.keys(apbCountState).filter(key => key.startsWith('expenseRp')).forEach(key => delete apbCountState[key]);
       Object.keys(apbPercentState).filter(key => key.startsWith('expensePercent')).forEach(key => delete apbPercentState[key]);
       $('expenseList').innerHTML = '<div class="expense-empty">Belum ada rincian belanja.</div>';
     }
     return;
   }
 
-  const activeIndex = slideIndexFor(shownExpenses, Math.floor(slideIntervalMs() / 3));
-  const activeItem = shownExpenses[activeIndex] || shownExpenses[0];
-  const expenseSlideKey = `${expenseDataKey}|${activeIndex}`;
-  const expenseChanged = expenseDataKey !== lastExpenseDataKey;
-  const slideChanged = expenseSlideKey !== lastExpenseSlideKey;
-
   const activeColor = colors[activeIndex % colors.length];
+  const activePercent = Math.max(0, Math.min(100, Number(activeItem.percent || 0)));
 
   if (slideChanged) {
     lastExpenseDataKey = expenseDataKey;
     lastExpenseSlideKey = expenseSlideKey;
     lastExpenseRenderKey = expenseSlideKey;
-    Object.keys(apbTypewriterState).filter(key => key.startsWith('expenseRp')).forEach(key => delete apbTypewriterState[key]);
+    Object.keys(apbCountState).filter(key => key.startsWith('expenseRp')).forEach(key => delete apbCountState[key]);
     Object.keys(apbPercentState).filter(key => key.startsWith('expensePercent')).forEach(key => delete apbPercentState[key]);
+    const dots = typeof slideDotsHtml === 'function' ? slideDotsHtml(shownExpenses.length, activeIndex) : '';
     $('expenseList').innerHTML = `
       <div class="expense-slide-card">
         <div class="expense-slide-head">
           <span class="expense-dot" style="background:${activeColor}"></span>
           <span class="expense-counter">KEGIATAN ${activeIndex + 1}/${shownExpenses.length}</span>
+          ${dots}
         </div>
         <div class="expense-slide-name">${esc(activeItem.category || '-')}</div>
         <div class="expense-slide-values">
-          <span id="expenseRpActive" class="expense-rp expense-rp-large">Rp. </span>
-          <span id="expensePercentActive" class="expense-percent expense-percent-large">0%</span>
+          <span id="expenseRpActive" class="expense-rp expense-rp-large">Rp. 0</span>
+          <span id="expensePercentActive" class="expense-percent expense-percent-large" style="color:${activeColor}">0%</span>
+        </div>
+        <div class="expense-progress-track">
+          <div id="expenseProgressFill" class="expense-progress-fill" style="background:${activeColor}; width: 0%"></div>
         </div>
       </div>`;
+    requestAnimationFrame(() => {
+      const fill = $('expenseProgressFill');
+      if (fill) fill.style.width = `${activePercent}%`;
+    });
+  } else {
+    const fill = $('expenseProgressFill');
+    if (fill) fill.style.width = `${activePercent}%`;
   }
 
-  setApbTypewriterNumber('expenseRpActive', formatRp(activeItem.amount), { restart: slideChanged || expenseChanged });
-  setApbPercentCounter('expensePercentActive', Number(activeItem.percent || 0), { restart: slideChanged || expenseChanged });
+  setApbTypewriterNumber('expenseRpActive', numVal(activeItem.amount), { restart: slideChanged || expenseChanged });
+  setApbPercentCounter('expensePercentActive', activePercent, { restart: slideChanged || expenseChanged });
 }
 
 function calculateApbLocal(apb) {
@@ -441,5 +455,3 @@ function calculateApbLocal(apb) {
     : (totalExpense > 0 ? 100 : 0);
   return { totalIncome, totalExpense, surplusDeficit: totalIncome - totalExpense, percentTotal };
 }
-
-
