@@ -333,7 +333,7 @@ function renderVideoPromoSection() {
         ${selectBool('videoPromoEnabled', 'Status Rotasi Video', enabled)}
         ${field('videoPromoTitle', 'Judul Header Video (Opsional)', title, 'text', 'Sesuai Nama Jenis Wilayah')}
       </div>
-      <div class="grid two compact-grid style="gap: 8px; margin-top: 8px;">
+      <div class="grid two compact-grid" style="gap: 8px; margin-top: 8px;">
         <div class="field" style="margin: 0;">
           <label for="videoPromoSourceType" style="font-size: 11px; font-weight: 600;">Sumber Video Promosi</label>
           <select id="videoPromoSourceType" onchange="toggleVideoSourceType()" style="height: 34px; font-size: 11px; font-weight: 600;">
@@ -349,7 +349,7 @@ function renderVideoPromoSection() {
           </select>
         </div>
       </div>
-      <div class="grid two compact-grid style="gap: 8px; margin-top: 8px;">
+      <div class="grid two compact-grid" style="gap: 8px; margin-top: 8px;">
         ${field('videoPromoApbDuration', 'Durasi Tampil APBDesa (Detik)', apbDuration, 'number', '60')}
       </div>
       <div id="videoPromoYouTubeContainer" style="margin-top: 8px; display: ${sourceType === 'youtube' ? 'block' : 'none'};">
@@ -372,6 +372,18 @@ function renderVideoPromoSection() {
       ` : ''}
     </div>
   `;
+}
+
+function toggleVideoSourceType() {
+  const sourceType = val('videoPromoSourceType') || 'youtube';
+  const ytContainer = $('videoPromoYouTubeContainer');
+  const uploadContainer = $('videoPromoUploadContainer');
+  const ytPreview = $('adminYtPreview');
+  const localPreview = $('adminLocalPreview');
+  if (ytContainer) ytContainer.style.display = sourceType === 'youtube' ? 'block' : 'none';
+  if (uploadContainer) uploadContainer.style.display = sourceType === 'upload' ? 'block' : 'none';
+  if (ytPreview) ytPreview.style.display = sourceType === 'youtube' && ytPreview.getAttribute('src') ? 'block' : 'none';
+  if (localPreview) localPreview.style.display = sourceType === 'upload' && localPreview.getAttribute('src') ? 'block' : 'none';
 }
 
 function renderPotensi() {

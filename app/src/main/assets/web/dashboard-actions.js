@@ -587,6 +587,18 @@ async function handleAction(action, sourceButton = null) {
       await installPendingAppUpdate();
       return;
     }
+    if (action === 'reset-leader-photo') {
+      const defaultPhoto = '/assets/kades-default.webp';
+      if (!state.leaderPopup) state.leaderPopup = {};
+      if (!state.identity) state.identity = {};
+      state.leaderPopup.photoUrl = defaultPhoto;
+      state.identity.leaderPhotoUrl = defaultPhoto;
+      if ($('leaderPhotoUrl')) $('leaderPhotoUrl').value = defaultPhoto;
+      if ($('leaderPhotoPreview')) $('leaderPhotoPreview').src = defaultPhoto;
+      setDashboardDirty(true);
+      toast('Foto pimpinan dikembalikan ke default. Klik Simpan Semua untuk menerapkan.');
+      return;
+    }
     await refreshStatus();
   } catch (error) {
     toast(error.message || 'Terjadi kesalahan.');

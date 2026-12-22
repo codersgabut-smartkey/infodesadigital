@@ -58,7 +58,7 @@ const menuMeta = {
   'Teks Berjalan': 'Atur tulisan yang berjalan di bagian bawah layar informasi beserta kecepatannya.',
   'Pesan & Foto Aparatur': 'Tampilkan pesan pimpinan wilayah dan perkenalkan daftar aparatur desa melalui foto.',
   'Cuaca & Gempa': 'Pantau informasi cuaca terkini dan peringatan dini gempa bumi langsung dari data BMKG.',
-  'Sistem & Keamanan': 'Atur kata sandi (PIN) admin, durasi tampilan layar, tema warna, dan cadangan data (backup).'
+  'Sistem & Keamanan': 'Atur PIN admin, durasi tampilan layar, tema warna, cadangan data (backup), dan update aplikasi TV.'
 };
 let state = null;
 let activeMenu = menus[0];

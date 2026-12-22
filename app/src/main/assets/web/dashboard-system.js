@@ -69,7 +69,7 @@ function renderSystem() {
   display.visualThemeName = visualThemeName(display.visualTheme);
   const pinHelp = x.mustChangePin ? '<div class="warning-note">Ganti PIN default minimal 6 digit angka.</div>' : '';
 
-  return panel('Sistem & Keamanan', 'Pengaturan aplikasi, keamanan, tema visual, dan diagnosa kesehatan server.', `${pinHelp}
+  return panel('Sistem & Keamanan', 'Pengaturan aplikasi, keamanan, tema visual, diagnosa server, dan update APK.', `${pinHelp}
   <div class="grid two">
     ${field('deviceName', 'Nama Perangkat', x.deviceName || 'Papan Informasi Desa')}
     ${field('adminPin', 'PIN Admin Baru', '', 'password')}
@@ -117,8 +117,8 @@ function renderSystem() {
     <button id="installPendingApkBtn" class="secondary" data-action="install-pending-apk" style="display:none;">Pasang APK Siap</button>
   </div>
   <div class="grid two mt-12">
-    ${field('updateManifestUrl', 'URL Repo GitHub Releases (Tanpa API)', '', 'url', 'https://github.com/codersgabut-smartkey/infodesadigital/releases/latest')}
-    ${field('updateExpectedSha256', 'SHA-256 Opsional (Verifikasi Keamanan)', '', 'text', 'Otomatis jika tersedia di manifest')}
+    ${field('updateManifestUrl', 'URL Update Aplikasi (GitHub Releases)', '', 'url', 'https://github.com/codersgabut-smartkey/infodesadigital/releases/latest')}
+    ${field('updateExpectedSha256', 'Kode Verifikasi File (SHA-256, opsional)', '', 'text', 'Otomatis jika tersedia di release notes')}
   </div>
   <div class="actions" style="margin-top: 8px; align-items: center;">
     <button class="secondary" data-action="check-online-update">Cek Update Online</button>
@@ -145,8 +145,8 @@ function renderDeveloperProfile() {
       <strong>Info Desa Digital Team</strong>
       <p>Aplikasi Papan Informasi Digital Wilayah dikembangkan untuk meningkatkan transparansi informasi publik di tingkat desa dan kelurahan di seluruh Indonesia.</p>
       <div class="developer-links">
-        <a href="https://infodesadigital.id" class="developer-link" target="_blank">Website Resmi</a>
-        <a href="https://wa.me/62811361414" class="developer-link" target="_blank">Bantuan Teknis</a>
+        <a href="https://infodesadigital.id" class="developer-link" target="_blank" rel="noopener noreferrer">Website Resmi</a>
+        <a href="https://wa.me/62811361414" class="developer-link" target="_blank" rel="noopener noreferrer">Bantuan Teknis</a>
         <a href="#cek-update" class="developer-link" onclick="if (typeof checkOnlineAppUpdate === 'function') { checkOnlineAppUpdate().catch(e => toast(e.message || 'Gagal cek update.')); } return false;">Cek Update</a>
       </div>
     </div>
