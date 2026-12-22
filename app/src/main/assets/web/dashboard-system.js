@@ -147,7 +147,7 @@ function renderDeveloperProfile() {
       <div class="developer-links">
         <a href="https://infodesadigital.id" class="developer-link" target="_blank">Website Resmi</a>
         <a href="https://wa.me/62811361414" class="developer-link" target="_blank">Bantuan Teknis</a>
-        <a href="#" class="developer-link">Cek Update</a>
+        <a href="#cek-update" class="developer-link" onclick="if (typeof checkOnlineAppUpdate === 'function') { checkOnlineAppUpdate().catch(e => toast(e.message || 'Gagal cek update.')); } return false;">Cek Update</a>
       </div>
     </div>
   </div>`;

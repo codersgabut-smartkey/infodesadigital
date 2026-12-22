@@ -1,6 +1,9 @@
 
 window.onerror = function(message, source, lineno, colno, error) {
-  alert("Dashboard Error: " + message + (lineno ? " at line " + lineno : ""));
+  console.error("Dashboard Error:", message, lineno ? "at line " + lineno : "", error || '');
+  if (typeof toast === 'function') {
+    toast("Terjadi gangguan kecil di dashboard: " + message);
+  }
   return false;
 };
 

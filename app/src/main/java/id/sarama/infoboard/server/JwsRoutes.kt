@@ -11,7 +11,6 @@ import com.google.firebase.firestore.SetOptions
 import id.sarama.infoboard.JwsAdminActivity
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.URLDecoder
 import java.util.concurrent.TimeUnit
 
 internal class JwsRoutes(private val context: Context) {
@@ -97,16 +96,9 @@ internal class JwsRoutes(private val context: Context) {
         }
     }
 
-    fun checkStatus(path: String): Pair<Int, JSONObject> {
+    fun checkStatus(query: Map<String, String>): Pair<Int, JSONObject> {
         return try {
-            val query = path.substringAfter("?", "")
-            val masjidId = query.split('&')
-                .map { it.split('=') }
-                .find { it.getOrNull(0) == "id" }
-                ?.getOrNull(1)
-                ?.let { URLDecoder.decode(it, "UTF-8") }
-                ?.trim()
-                ?: ""
+            val masjidId = query["id"]?.trim().orEmpty()
             if (masjidId.isEmpty()) {
                 return 400 to JSONObject().put("ok", false).put("error", "ID Masjid kosong")
             }

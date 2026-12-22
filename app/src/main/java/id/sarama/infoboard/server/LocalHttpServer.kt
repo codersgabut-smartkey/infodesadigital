@@ -221,9 +221,9 @@ class LocalHttpServer(
                 val (code, json) = jwsRoutes.broadcastFirestore(parseJsonOrEmpty(body))
                 sendJson(socket, code, json)
             }
-            method == "GET" && path.startsWith("/api/jws-check-status") -> {
+            method == "GET" && path == "/api/jws-check-status" -> {
                 if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
-                val (code, json) = jwsRoutes.checkStatus(path)
+                val (code, json) = jwsRoutes.checkStatus(query)
                 sendJson(socket, code, json)
             }
             method == "GET" && path.startsWith("/api/jws-list-devices") -> {
@@ -336,10 +336,6 @@ class LocalHttpServer(
                 if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
                 sendRepositoryJson(socket) { repository.saveOfficialPhoto(body) }
             }
-            method == "POST" && path == "/api/upload-video" -> {
-                if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
-                sendRepositoryJson(socket) { repository.saveVideoAsset(body) }
-            }
             method == "POST" && path == "/api/save-all" -> {
                 if (!authManager.isAuthorized(headers)) return sendUnauthorized(socket)
                 val state = repository.saveFullState(body)
@@ -451,7 +447,7 @@ class LocalHttpServer(
     ) {
         val fileName = query["fileName"] ?: query["name"] ?: "video.mp4"
         val tempFile = File(context.filesDir, "video_upload_${System.currentTimeMillis()}.tmp")
-        val maxVideoBytes = 500L * 1024L * 1024L
+        val maxVideoBytes = VIDEO_UPLOAD_BODY_BYTES
 
         if (contentLength <= 0L) {
             sendJson(socket, 400, JSONObject().put("ok", false).put("error", "File video kosong atau Content-Length 0."))
