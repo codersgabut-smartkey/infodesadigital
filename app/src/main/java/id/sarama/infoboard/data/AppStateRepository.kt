@@ -657,45 +657,13 @@ class AppStateRepository(private val context: Context) {
         return state
     }
 
-    private fun normalizeEarthquakeMode(value: String): String {
-        val cleaned = value.trim().lowercase(Locale.US).replace(Regex("[\\s_\\-]+"), "")
-        return when (cleaned) {
-            "felt", "dirasakan", "gempadirasakan" -> "felt"
-            "m5", "m50", "m5plus", "terkini", "gempaterkini" -> "m5"
-            "activity", "aktivitas", "webrealtime", "realtimeactivity", "aktivitasrealtime", "gempabumirealtime", "real200", "realtime200", "200realtime" -> "activity"
-            else -> "realtime"
-        }
-    }
+    private fun normalizeEarthquakeMode(value: String): String = BmkgEarthquakeHelpers.normalizeEarthquakeMode(value)
 
-    private fun earthquakeUrlForMode(mode: String): String {
-        return when (normalizeEarthquakeMode(mode)) {
-            "felt" -> BMKG_GEMPADIRASAKAN_URL
-            "m5" -> BMKG_GEMPATERKINI_URL
-            "activity" -> BMKG_REALTIME_ACTIVITY_URL
-            else -> BMKG_AUTOGEMPA_URL
-        }
-    }
+    private fun earthquakeUrlForMode(mode: String): String = BmkgEarthquakeHelpers.earthquakeUrlForMode(mode)
 
-    private fun earthquakeKeyFromUrl(url: String): String {
-        val lower = url.lowercase(Locale.US)
-        return when {
-            lower.contains("gempabumi-realtime") -> "webrealtime"
-            lower.contains("gempadirasakan") -> "gempadirasakan"
-            lower.contains("gempaterkini") -> "gempaterkini"
-            lower.contains("autogempa") -> "autogempa"
-            else -> ""
-        }
-    }
+    private fun earthquakeKeyFromUrl(url: String): String = BmkgEarthquakeHelpers.earthquakeKeyFromUrl(url)
 
-    private fun earthquakeSourceLabel(sourceKey: String): String {
-        return when (sourceKey.lowercase(Locale.US)) {
-            "webrealtime", "activity", "aktivitas", "gempabumirealtime" -> "BMKG Aktivitas Real-time"
-            "gempadirasakan", "gempa_darasakan", "dirasakan", "felt" -> "BMKG Gempa Dirasakan"
-            "gempaterkini", "terkini", "latest", "m5" -> "BMKG Gempa M5+"
-            "custom" -> "BMKG Custom"
-            else -> "BMKG Gempa Terbaru / AutoGempa"
-        }
-    }
+    private fun earthquakeSourceLabel(sourceKey: String): String = BmkgEarthquakeHelpers.earthquakeSourceLabel(sourceKey)
 
     private fun validateRestoreZipEntryName(rawName: String, isDirectory: Boolean): String =
         BackupArchiveValidator.validateZipEntryName(rawName, isDirectory)
@@ -1159,269 +1127,52 @@ class AppStateRepository(private val context: Context) {
         return SyncResult(state.toString(), "Popup sementara dimatikan.", true)
     }
 
-    private fun sanitizeLeaderPopupDefaultPosition(state: JSONObject): Boolean {
-        var changed = false
-        val system = state.optJSONObject("system") ?: JSONObject().also { state.put("system", it) }
-        val version = system.optInt("leaderPopupDefaultPositionVersion", 0)
-        val popup = state.optJSONObject("leaderPopup") ?: JSONObject().also { state.put("leaderPopup", it) }
-        if (version < LEADER_POPUP_DEFAULT_POSITION_VERSION) {
-            val currentPosition = popup.optString("position", "").trim()
-            if (currentPosition.isBlank() || currentPosition == "right") {
-                popup.put("position", "left")
-                changed = true
-            }
-            system.put("leaderPopupDefaultPositionVersion", LEADER_POPUP_DEFAULT_POSITION_VERSION)
-            changed = true
-        }
-        return changed
-    }
+    private fun sanitizeLeaderPopupDefaultPosition(state: JSONObject): Boolean =
+        StateNormalizer.sanitizeLeaderPopupDefaultPosition(state)
 
-    private fun sanitizeObsoleteStateFields(state: JSONObject): Boolean {
-        var changed = false
-        state.optJSONObject("clock")?.let { clock ->
-            if (clock.has("syncTimeEnabled")) { clock.remove("syncTimeEnabled"); changed = true }
-        }
-        state.optJSONObject("display")?.let { display ->
-            if (display.has("animation")) { display.remove("animation"); changed = true }
-            if (display.has("forceLandscape")) { display.remove("forceLandscape"); changed = true }
-            if (display.has("theme")) { display.remove("theme"); changed = true }
-        }
-        state.optJSONObject("system")?.let { system ->
-            if (system.has("cacheModeText")) { system.remove("cacheModeText"); changed = true }
-        }
-        state.optJSONObject("bmkg")?.let { bmkg ->
-            if (bmkg.has("weatherUrl")) { bmkg.remove("weatherUrl"); changed = true }
-        }
-        return changed
-    }
+    private fun sanitizeObsoleteStateFields(state: JSONObject): Boolean =
+        StateNormalizer.sanitizeObsoleteStateFields(state)
 
-    
-    private fun sanitizeProfileStatsState(state: JSONObject): Boolean {
-        var changed = false
-        val hasStats = state.has("profileStats") && state.optJSONArray("profileStats") != null
-        if (!hasStats) {
-            val legacy = state.optJSONArray("profile")
-            state.put("profileStats", legacy ?: JSONArray())
-            changed = true
-        }
-        if (state.has("profile")) {
-            state.remove("profile")
-            changed = true
-        }
-        return changed
-    }
+    private fun sanitizeProfileStatsState(state: JSONObject): Boolean =
+        StateNormalizer.sanitizeProfileStatsState(state)
 
-    private fun sanitizeIdentityLogoImage(state: JSONObject): Boolean {
-        val identity = state.optJSONObject("identity") ?: return false
-        val original = identity.optString("logoImage", "")
-        val normalized = normalizeIdentityLogoImageValue(original)
-        if (original == normalized) return false
-        identity.put("logoImage", normalized)
-        Log.w(TAG, "identity.logoImage tidak valid atau tidak lokal; memakai nilai aman")
-        return true
-    }
+    private fun sanitizeIdentityLogoImage(state: JSONObject): Boolean =
+        StateNormalizer.sanitizeIdentityLogoImage(state)
 
-    private fun normalizeIdentityLogoImageValue(rawValue: String): String {
-        return normalizeLocalAssetImageValue(rawValue, DEFAULT_LOGO_IMAGE, allowBlank = true)
-    }
+    private fun normalizeIdentityLogoImageValue(rawValue: String): String =
+        StateNormalizer.normalizeIdentityLogoImageValue(rawValue)
 
-    private fun sanitizeLeaderPopupPhotoUrl(state: JSONObject): Boolean {
-        val popup = state.optJSONObject("leaderPopup") ?: return false
-        val original = popup.optString("photoUrl", DEFAULT_LEADER_PHOTO)
-        val normalized = normalizeLeaderPhotoUrlValue(original)
-        if (original == normalized) return false
-        popup.put("photoUrl", normalized)
-        Log.w(TAG, "leaderPopup.photoUrl tidak valid atau tidak lokal; memakai nilai aman")
-        return true
-    }
+    private fun sanitizeLeaderPopupPhotoUrl(state: JSONObject): Boolean =
+        StateNormalizer.sanitizeLeaderPopupPhotoUrl(state)
 
-    private fun normalizeLeaderPhotoUrlValue(rawValue: String): String {
-        return normalizeLocalAssetImageValue(rawValue, DEFAULT_LEADER_PHOTO, allowBlank = false)
-    }
+    private fun normalizeLeaderPhotoUrlValue(rawValue: String): String =
+        StateNormalizer.normalizeLeaderPhotoUrlValue(rawValue)
 
+    private fun replaceExactValue(json: JSONObject?, key: String, oldValue: String, newValue: String): Boolean =
+        StateNormalizer.replaceExactValue(json, key, oldValue, newValue)
 
-    private fun replaceExactValue(json: JSONObject?, key: String, oldValue: String, newValue: String): Boolean {
-        if (json == null) return false
-        if (json.optString(key, "") != oldValue) return false
-        json.put(key, newValue)
-        return true
-    }
+    private fun sanitizeGenericPlaceholderDemoState(state: JSONObject): Boolean =
+        StateNormalizer.sanitizeGenericPlaceholderDemoState(state)
 
-    private fun sanitizeGenericPlaceholderDemoState(state: JSONObject): Boolean {
-        val system = state.optJSONObject("system") ?: return false
-        if (!system.optBoolean("placeholderDemoInitialState", false)) return false
-        var changed = false
-        val identity = state.optJSONObject("identity")
-        
-        val popup = state.optJSONObject("leaderPopup")
-        if (identity != null && identity.optString("leaderName", "").trim() == "Nama Pimpinan") { identity.put("leaderName", ""); changed = true }
-        if (popup != null && popup.optString("name", "").trim() == "Nama Pimpinan") { popup.put("name", ""); changed = true }
-        if (popup != null && !popup.has("enabled")) { popup.put("enabled", true); changed = true }
+    private fun sanitizeRelatedState(state: JSONObject): Boolean =
+        StateNormalizer.sanitizeRelatedState(state)
 
-        val contact = state.optJSONObject("contact")
-        changed = replaceExactValue(contact, "address", "Jl. Raya Desa No. 1", "Alamat kantor desa") || changed
-        changed = replaceExactValue(contact, "mobile", "0812 3456 7890", "08xx xxxx xxxx") || changed
-        changed = replaceExactValue(contact, "email", "info@desa.id", "info@domain-desa.id") || changed
-        changed = replaceExactValue(contact, "website", "www.desa.id", "www.domain-desa.id") || changed
-        changed = replaceExactValue(contact, "socialMedia", "@desaku", "@mediaresmi") || changed
-        changed = replaceExactValue(contact, "qrValue", "www.desa.id", "www.domain-desa.id") || changed
+    private fun isDefaultOrGenericLeaderTitle(title: String): Boolean =
+        StateNormalizer.isDefaultOrGenericLeaderTitle(title)
 
-        val stats = state.optJSONArray("profileStats")
-        if (stats != null) {
-            for (i in 0 until stats.length()) {
-                val row = stats.optJSONObject(i) ?: continue
-                changed = replaceExactValue(row, "value", "Kecamatan Pasirwangi, Kabupaten Garut, Jawa Barat", "Nama Kecamatan, Nama Kabupaten/Kota, Nama Provinsi") || changed
-                changed = replaceExactValue(row, "value", "Jl. Raya Desa No. 1", "Alamat kantor desa") || changed
-                changed = replaceExactValue(row, "placeholder", "Contoh: Jl. Raya Desa No. 1", "Contoh: alamat kantor desa") || changed
-            }
-        }
+    private fun defaultLeaderTitleForRegionType(regionType: String): String =
+        StateNormalizer.defaultLeaderTitleForRegionType(regionType)
 
-        val jws = state.optJSONObject("jwsBroadcast")
-        changed = replaceExactValue(jws, "message", "Contoh isi pengumuman broadcast desa yang tampil di layar TV masjid.", "Contoh isi pengumuman broadcast yang tampil di layar TV.") || changed
-        return changed
-    }
+    private fun isDefaultOrGenericOfficialTitle(title: String): Boolean =
+        StateNormalizer.isDefaultOrGenericOfficialTitle(title)
 
-    private fun sanitizeRelatedState(state: JSONObject): Boolean {
-        var changed = sanitizeGenericPlaceholderDemoState(state)
-        val identity = state.optJSONObject("identity") ?: JSONObject().also { state.put("identity", it); changed = true }
-        val popup = state.optJSONObject("leaderPopup") ?: JSONObject().also { state.put("leaderPopup", it); changed = true }
-        val bmkg = state.optJSONObject("bmkg") ?: JSONObject().also { state.put("bmkg", it); changed = true }
+    private fun defaultOfficialTitleForRegionType(regionType: String): String =
+        StateNormalizer.defaultOfficialTitleForRegionType(regionType)
 
-        val regionType = identity.optString("regionType", "Desa").trim()
-        val leaderName = identity.optString("leaderName", "").trim()
-        var leaderTitle = identity.optString("leaderTitle", "").trim()
-        if (leaderTitle.isBlank() || isDefaultOrGenericLeaderTitle(leaderTitle)) {
-            leaderTitle = defaultLeaderTitleForRegionType(regionType)
-        }
+    private fun normalizeLocalAssetImageValue(rawValue: String, fallback: String, allowBlank: Boolean): String =
+        StateNormalizer.normalizeLocalAssetImageValue(rawValue, fallback, allowBlank)
 
-        if (identity.optString("leaderName", "") != leaderName) { identity.put("leaderName", leaderName); changed = true }
-        if (identity.optString("leaderTitle", "") != leaderTitle) { identity.put("leaderTitle", leaderTitle); changed = true }
-        if (popup.optString("name", "") != leaderName) { popup.put("name", leaderName); changed = true }
-        if (popup.optString("title", "") != leaderTitle) { popup.put("title", leaderTitle); changed = true }
-
-        val official = state.optJSONObject("officialPopup")
-        if (official != null) {
-            val currentOfficialTitle = official.optString("title", "").trim()
-            if (currentOfficialTitle.isBlank() || isDefaultOrGenericOfficialTitle(currentOfficialTitle)) {
-                val expectedOfficialTitle = defaultOfficialTitleForRegionType(regionType)
-                if (official.optString("title", "") != expectedOfficialTitle) {
-                    official.put("title", expectedOfficialTitle)
-                    changed = true
-                }
-            }
-        }
-
-        val popupPhoto = normalizeLeaderPhotoUrlValue(popup.optString("photoUrl", identity.optString("leaderPhotoUrl", DEFAULT_LEADER_PHOTO)))
-        if (popup.optString("photoUrl", "") != popupPhoto) { popup.put("photoUrl", popupPhoto); changed = true }
-        if (identity.optString("leaderPhotoUrl", "") != popupPhoto) { identity.put("leaderPhotoUrl", popupPhoto); changed = true }
-
-        val identityAdm4 = normalizeAdm4Code(
-            identity.optString("villageCode", "").ifBlank { identity.optString("regionCode", "") }
-        )
-        if (identityAdm4 != "0" && bmkg.optString("adm4", "0") != identityAdm4) {
-            bmkg.put("adm4", identityAdm4)
-            changed = true
-        } else if (identityAdm4 == "0") {
-            val normalizedAdm4 = normalizeAdm4Code(bmkg.optString("adm4", "0"))
-            if (bmkg.optString("adm4", "0") != normalizedAdm4) {
-                bmkg.put("adm4", normalizedAdm4)
-                changed = true
-            }
-        }
-
-        return changed
-    }
-
-    private fun isDefaultOrGenericLeaderTitle(title: String): Boolean {
-        val lower = title.trim().lowercase(Locale.US)
-        if (lower.isBlank()) return true
-        val defaults = listOf(
-            "lurah",
-            "kepala desa",
-            "wali nagari",
-            "keuchik",
-            "kepala kampung",
-            "kepala pekon",
-            "kepala lembang",
-            "pimpinan wilayah",
-            "jabatan pimpinan",
-            "contoh jabatan pimpinan",
-            "pilih jabatan"
-        )
-        return lower in defaults
-    }
-
-    private fun defaultLeaderTitleForRegionType(regionType: String): String {
-        return when (regionType.trim().lowercase(Locale.US)) {
-            "kelurahan" -> "Lurah"
-            "nagari" -> "Wali Nagari"
-            "gampong" -> "Keuchik"
-            "kampung" -> "Kepala Kampung"
-            "pekon" -> "Kepala Pekon"
-            "lembang" -> "Kepala Lembang"
-            else -> "Kepala Desa"
-        }
-    }
-
-    private fun isDefaultOrGenericOfficialTitle(title: String): Boolean {
-        val lower = title.trim().lowercase(Locale.US)
-        if (lower.isBlank()) return true
-        val defaults = listOf(
-            "aparatur desa", "aparatur kelurahan", "aparatur nagari", "aparatur gampong", "aparatur kampung", "aparatur pekon", "aparatur lembang", "aparatur / petugas",
-            "perangkat desa", "perangkat kelurahan", "perangkat nagari", "perangkat gampong", "perangkat kampung", "perangkat pekon", "perangkat lembang",
-            "pemerintah desa", "pemerintah kelurahan", "pemerintah nagari", "pemerintah gampong", "pemerintah kampung", "pemerintah pekon", "pemerintah lembang",
-            "staf desa", "staf kelurahan", "staf nagari", "staf gampong", "staf kampung", "staf pekon", "staf lembang",
-            "pelayanan desa", "pelayanan kelurahan", "pelayanan nagari", "pelayanan gampong", "pelayanan kampung", "pelayanan pekon", "pelayanan lembang"
-        )
-        return lower in defaults
-    }
-
-    private fun defaultOfficialTitleForRegionType(regionType: String): String {
-        return when (regionType.trim().lowercase(Locale.US)) {
-            "kelurahan" -> "APARATUR KELURAHAN"
-            "nagari" -> "APARATUR NAGARI"
-            "gampong" -> "APARATUR GAMPONG"
-            "kampung" -> "APARATUR KAMPUNG"
-            "pekon" -> "APARATUR PEKON"
-            "lembang" -> "APARATUR LEMBANG"
-            else -> "APARATUR DESA"
-        }
-    }
-
-    private fun normalizeLocalAssetImageValue(rawValue: String, fallback: String, allowBlank: Boolean): String {
-        val value = rawValue.trim()
-        if (value.isBlank()) return if (allowBlank) "" else fallback
-        if (value.length > MAX_LOCAL_IMAGE_PATH_CHARS) return fallback
-
-        val lower = value.lowercase(Locale.US)
-        if (lower.startsWith("http://") ||
-            lower.startsWith("https://") ||
-            value.startsWith("//") ||
-            lower.startsWith("data:") ||
-            lower.startsWith("javascript:") ||
-            lower.startsWith("file:")) {
-            return fallback
-        }
-        if (value.contains('\\') || value.contains('\u0000')) return fallback
-        if (lower.contains("%2e") || lower.contains("%2f") || lower.contains("%5c")) return fallback
-
-        val path = value.substringBefore('?').substringBefore('#')
-        if (!(path.startsWith("/assets/") || path.startsWith("/user-assets/"))) return fallback
-        if (path.contains("//") || path.contains("..")) return fallback
-
-        val parts = path.removePrefix("/").split('/')
-        if (parts.any { it.isBlank() || it == "." || it == ".." }) return fallback
-
-        return value
-    }
-
-    private fun stripSensitiveSystemFields(json: JSONObject) {
-        val system = json.optJSONObject("system") ?: JSONObject().also { json.put("system", it) }
-        system.remove("adminPin")
-        system.remove("adminPinHash")
-        system.remove("adminPinSalt")
-        system.put("adminPinProtected", true)
-    }
+    private fun stripSensitiveSystemFields(json: JSONObject) = StateNormalizer.stripSensitiveSystemFields(json)
 
     private fun sanitizeSecurityState(state: JSONObject): Boolean {
         val system = state.optJSONObject("system") ?: JSONObject().also { state.put("system", it) }
@@ -1651,30 +1402,13 @@ class AppStateRepository(private val context: Context) {
         return false
     }
 
-    private fun parseLatLon(raw: String): Pair<Double, Double>? {
-        val parts = raw.split(',').map { it.trim().replace(',', '.').replace(Regex("[^0-9.\\-]"), "").toDoubleOrNull() }
-        if (parts.size < 2 || parts[0] == null || parts[1] == null) return null
-        return parts[0]!! to parts[1]!!
-    }
+    private fun parseLatLon(raw: String): Pair<Double, Double>? = BmkgEarthquakeHelpers.parseLatLon(raw)
 
-    private fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val r = 6371.0
-        val dLat = Math.toRadians(lat2 - lat1)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val a = kotlin.math.sin(dLat / 2) * kotlin.math.sin(dLat / 2) + kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) * kotlin.math.sin(dLon / 2) * kotlin.math.sin(dLon / 2)
-        return r * 2 * kotlin.math.atan2(kotlin.math.sqrt(a), kotlin.math.sqrt(1 - a))
-    }
+    private fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double =
+        BmkgEarthquakeHelpers.haversineKm(lat1, lon1, lat2, lon2)
 
-    private fun earthquakeRegionKeywords(state: JSONObject): List<String> {
-        val identity = state.optJSONObject("identity") ?: JSONObject()
-        val bmkg = state.optJSONObject("bmkg") ?: JSONObject()
-        val loc = state.optJSONObject("weather")?.optJSONObject("location") ?: JSONObject()
-        return listOf(
-            loc.optString("nama", ""), loc.optString("kecamatan", ""), loc.optString("kabupaten", ""), loc.optString("provinsi", ""),
-            identity.optString("regionName", ""), identity.optString("villageName", ""), identity.optString("regionType", ""), identity.optString("district", ""), identity.optString("regency", ""), identity.optString("province", ""), identity.optString("postalCode", ""),
-            bmkg.optString("warningKeyword", "")
-        ).flatMap { it.split(',', ';', '|') }.map { it.lowercase(Locale("id", "ID")).replace(Regex("\\b(kabupaten|kab\\.|kota|kec\\.|kecamatan|provinsi|prov\\.|desa|kelurahan|nagari|gampong|kampung|pekon|lembang)\\b"), " ").replace(Regex("[^a-z0-9\\s]"), " ").replace(Regex("\\s+"), " ").trim() }.filter { it.length >= 3 }.distinct()
-    }
+    private fun earthquakeRegionKeywords(state: JSONObject): List<String> =
+        BmkgEarthquakeHelpers.earthquakeRegionKeywords(state)
 
 
     private fun sanitizeDefaultAdm4(state: JSONObject): Boolean {
@@ -1796,50 +1530,15 @@ class AppStateRepository(private val context: Context) {
         }
     }
 
-    private fun earthquakeStableEventId(eq: JSONObject): String {
-        val existing = eq.optString("eventId", "").trim()
-        if (existing.isNotBlank() && !existing.startsWith("manual-") && !existing.startsWith("test-")) return existing
-        val fingerprint = eq.optString("fingerprint", "").trim()
-        if (fingerprint.isNotBlank()) return fingerprint
-        return earthquakeFingerprint(eq)
-    }
+    private fun earthquakeStableEventId(eq: JSONObject): String = BmkgEarthquakeHelpers.earthquakeStableEventId(eq)
 
-    private fun earthquakeFingerprint(eq: JSONObject): String {
-        return listOf(
-            eq.optString("dateTime", eq.optString("DateTime", "")),
-            eq.optString("magnitude", eq.optString("Magnitude", "")),
-            eq.optString("region", eq.optString("Wilayah", "")),
-            eq.optString("depth", eq.optString("Kedalaman", ""))
-        ).joinToString("|").trim()
-    }
+    private fun earthquakeFingerprint(eq: JSONObject): String = BmkgEarthquakeHelpers.earthquakeFingerprint(eq)
 
-    private fun isLegacyFakeEarthquake(eq: JSONObject): Boolean {
-        val source = eq.optString("source", "")
-        val mode = eq.optString("mode", "")
-        val region = eq.optString("region", eq.optString("Wilayah", ""))
-        val potential = eq.optString("potential", eq.optString("Potensi", ""))
-        val felt = eq.optString("felt", eq.optString("Dirasakan", ""))
-        val status = eq.optString("status", "")
-        val combined = listOf(source, mode, region, potential, felt, status).joinToString(" ").lowercase(Locale.US)
-        if (combined.contains("simulasi") || combined.contains("dummy") || combined.contains("mode uji") || combined.contains("tes tampilan") || combined.contains("pengujian tampilan") || combined.contains("bukan informasi gempa sebenarnya")) return true
-        if (mode.equals("test", ignoreCase = true)) return true
-        if (source.equals("SIMULASI", ignoreCase = true)) return true
-        return false
-    }
+    private fun isLegacyFakeEarthquake(eq: JSONObject): Boolean = BmkgEarthquakeHelpers.isLegacyFakeEarthquake(eq)
 
-    private fun isEarthquakeInIndonesia(eq: JSONObject): Boolean {
-        val coordRaw = eq.optString("Coordinates", eq.optString("coordinates", ""))
-        val pos = parseLatLon(coordRaw) ?: return true // Loloskan jika koordinat kosong/invalid agar tetap tampil data BMKG-nya
-        val lat = pos.first
-        val lon = pos.second
-        // Bounding Box Indonesia: Lat [-11, 6], Lon [95, 141]
-        return lat in -11.0..6.0 && lon in 95.0..141.0
-    }
+    private fun isEarthquakeInIndonesia(eq: JSONObject): Boolean = BmkgEarthquakeHelpers.isEarthquakeInIndonesia(eq)
 
-    private fun withNoCacheQuery(endpoint: String): String {
-        val separator = if (endpoint.contains('?')) "&" else "?"
-        return endpoint + separator + "_=" + System.currentTimeMillis()
-    }
+    private fun withNoCacheQuery(endpoint: String): String = BmkgEarthquakeHelpers.withNoCacheQuery(endpoint)
 
     private fun ensureStateExists() {
         if (!stateFile.exists()) readStateObject()
@@ -2014,148 +1713,20 @@ class AppStateRepository(private val context: Context) {
         weather.put("status", message)
     }
 
-    private fun normalizeBmkgWeather(remote: JSONObject): JSONObject {
-        val result = JSONObject()
-        val data = remote.optJSONArray("data")
-        val firstLocation = data?.optJSONObject(0)
-        val days = firstLocation?.optJSONArray("cuaca")
-        val forecasts = mutableListOf<JSONObject>()
-        if (days != null) {
-            for (i in 0 until days.length()) {
-                val day = days.optJSONArray(i) ?: continue
-                for (j in 0 until day.length()) {
-                    day.optJSONObject(j)?.let { forecasts.add(it) }
-                }
-            }
-        }
-        if (forecasts.isEmpty()) throw IllegalStateException("Struktur data prakiraan BMKG tidak ditemukan")
-        val nowUtc = utcForecastStamp()
-        val selected = forecasts.firstOrNull { forecast ->
-            forecast.optString("utc_datetime", "").replace('T', ' ').take(19) >= nowUtc
-        } ?: forecasts.first()
+    private fun normalizeBmkgWeather(remote: JSONObject): JSONObject = BmkgSyncHelpers.normalizeBmkgWeather(remote)
 
-        val condition = selected.optString("weather_desc", selected.optString("weather_desc_en", "Cerah Berawan"))
-        result.put("temperature", normalizeTemperature(selected.opt("t")))
-        result.put("condition", condition)
-        result.put("iconText", mapWeatherIcon(condition))
-        result.put("humidity", selected.optString("hu").takeIf { it.isNotBlank() }?.let { "$it%" } ?: "")
-        result.put("wind", buildString {
-            val ws = selected.optString("ws", "").trim()
-            val wd = selected.optString("wd", "").trim()
-            if (ws.isNotBlank()) append("$ws km/jam")
-            if (wd.isNotBlank()) {
-                if (isNotEmpty()) append(" ")
-                append(wd)
-            }
-        })
-        result.put("visibility", selected.optString("vs_text", ""))
-        result.put("localDatetime", selected.optString("local_datetime", ""))
-        val lokasi = remote.optJSONObject("lokasi") ?: firstLocation?.optJSONObject("lokasi")
-        if (lokasi != null) {
-            result.put("location", JSONObject()
-                .put("adm4", lokasi.optString("adm4", ""))
-                .put("nama", lokasi.optString("desa", lokasi.optString("kelurahan", lokasi.optString("nama", ""))))
-                .put("kecamatan", lokasi.optString("kecamatan", ""))
-                .put("kabupaten", lokasi.optString("kotkab", lokasi.optString("kabupaten", lokasi.optString("kota", ""))))
-                .put("provinsi", lokasi.optString("provinsi", ""))
-                .put("lat", lokasi.optString("lat", lokasi.optString("latitude", "")))
-                .put("lon", lokasi.optString("lon", lokasi.optString("longitude", ""))))
-        }
-        return result
-    }
+    private fun utcForecastStamp(): String = BmkgSyncHelpers.utcForecastStamp()
 
-    private fun utcForecastStamp(): String {
-        return SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
-        }.format(Date())
-    }
+    private fun findMatchingNowcastItem(xml: String, keywordText: String, modeText: String, state: JSONObject): JSONObject? =
+        BmkgSyncHelpers.findMatchingNowcastItem(xml, keywordText, modeText, state)
 
-    private fun findMatchingNowcastItem(xml: String, keywordText: String, modeText: String, state: JSONObject): JSONObject? {
-        val mode = normalizeWarningMode(modeText)
-        val keywords = warningKeywordsForMode(mode, keywordText, state)
-        val matches = mutableListOf<JSONObject>()
-        val items = Regex("<item>(.*?)</item>", RegexOption.DOT_MATCHES_ALL).findAll(xml)
-        for (match in items) {
-            val rawItem = match.groupValues[1]
-            val title = xmlTag(rawItem, "title")
-            val description = xmlTag(rawItem, "description")
-            val link = xmlTag(rawItem, "link")
-            val pubDate = xmlTag(rawItem, "pubDate")
-            if (!isActiveWeatherAlertItem(title, description)) continue
-            val combined = normalizeSearchText("$title $description")
-            val matched = when (mode) {
-                "national" -> true
-                else -> keywords.any { it.length >= 3 && combined.contains(normalizeSearchText(it)) }
-            }
-            if (matched) {
-                matches += JSONObject()
-                    .put("title", title.ifBlank { "Peringatan Dini Cuaca" })
-                    .put("description", description)
-                    .put("link", link)
-                    .put("pubDate", pubDate)
-            }
-        }
-        return aggregateWeatherAlertMatches(matches, mode)
-    }
+    private fun aggregateWeatherAlertMatches(matches: List<JSONObject>, mode: String): JSONObject? =
+        BmkgSyncHelpers.aggregateWeatherAlertMatches(matches, mode)
 
-    private fun aggregateWeatherAlertMatches(matches: List<JSONObject>, mode: String): JSONObject? {
-        if (matches.isEmpty()) return null
-        if (matches.size == 1) {
-            val one = matches.first()
-            return JSONObject()
-                .put("title", one.optString("title", "Peringatan Dini Cuaca"))
-                .put("description", one.optString("description", "").take(520))
-                .put("link", one.optString("link", ""))
-                .put("pubDate", one.optString("pubDate", ""))
-        }
-        val title = when (mode) {
-            "national" -> "Peringatan Dini Cuaca Nasional"
-            "province" -> "Peringatan Dini Cuaca Provinsi"
-            "local" -> "Peringatan Dini Cuaca Kabupaten/Kota"
-            else -> "Peringatan Dini Cuaca Desa / Kelurahan"
-        }
-        val description = matches.take(5).joinToString(" • ") { item ->
-            val itemTitle = item.optString("title", "").replace(Regex("^Peringatan Dini Cuaca\\s*", RegexOption.IGNORE_CASE), "").trim()
-            val itemText = item.optString("description", "").replace(Regex("\\s+"), " ").trim()
-            listOf(itemTitle, itemText).filter { it.isNotBlank() }.joinToString(": ")
-        }.take(900)
-        return JSONObject()
-            .put("title", title)
-            .put("description", description)
-            .put("link", matches.first().optString("link", ""))
-            .put("pubDate", matches.first().optString("pubDate", ""))
-            .put("count", matches.size)
-    }
+    private fun villageWarningKeywords(state: JSONObject): List<String> = BmkgSyncHelpers.villageWarningKeywords(state)
 
-    private fun villageWarningKeywords(state: JSONObject): List<String> {
-        val identity = state.optJSONObject("identity") ?: JSONObject()
-        val loc = state.optJSONObject("weather")?.optJSONObject("location") ?: JSONObject()
-        return listOf(
-            identity.optString("villageName", ""),
-            identity.optString("regionName", ""),
-            identity.optString("villageManual", ""),
-            loc.optString("nama", ""),
-            loc.optString("desa", ""),
-            loc.optString("kelurahan", ""),
-            identity.optString("district", ""),
-            loc.optString("kecamatan", ""),
-            identity.optString("regency", ""),
-            loc.optString("kabupaten", "")
-        ).flatMap { value ->
-            value.split(',', '-', ';', '|').map { it.trim() }
-        }.map { normalizeSearchText(it) }.filter { it.length >= 3 }.distinct()
-    }
-
-    private fun warningKeywordsForMode(modeText: String, keywordText: String, state: JSONObject): List<String> {
-        val mode = normalizeWarningMode(modeText)
-        val manual = normalizeKeywords(keywordText)
-        return when (mode) {
-            "national" -> emptyList()
-            "province" -> provinceWarningKeywords(state).ifEmpty { manual }.ifEmpty { defaultWarningKeywords(state) }
-            "local" -> defaultWarningKeywords(state).ifEmpty { manual }
-            else -> villageWarningKeywords(state).ifEmpty { manual }.ifEmpty { defaultWarningKeywords(state) }
-        }.map { normalizeSearchText(it) }.filter { it.length >= 3 }.distinct()
-    }
+    private fun warningKeywordsForMode(modeText: String, keywordText: String, state: JSONObject): List<String> =
+        BmkgSyncHelpers.warningKeywordsForMode(modeText, keywordText, state)
 
     private fun normalizeWarningMode(raw: String): String = BmkgWeatherAlertHelpers.normalizeWarningMode(raw)
 
