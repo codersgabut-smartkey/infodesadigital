@@ -40,12 +40,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    java {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(25)
-        }
-    }
-
     buildTypes {
         release {
             val hasReleaseKeystore = !keystoreProps.getProperty("storeFile").isNullOrBlank()
