@@ -1,0 +1,269 @@
+/* Premium village reference layout patch: green-gold compact dashboard */
+:root {
+  --premium-green: #005b3f;
+  --premium-green-dark: #003f2d;
+  --premium-gold: #c99a2e;
+  --premium-red: #d90000;
+  --premium-soft: #fffdf7;
+  --premium-line: rgba(0, 91, 63, .14);
+  --theme-accent: var(--premium-green);
+  --theme-accent-dark: var(--premium-green-dark);
+  --theme-accent-rgb: 0, 91, 63;
+}
+
+/* Keep fixed 1920x1080 canvas but make content denser and safer from footer overlap */
+.screen,
+.canvas,
+#screen,
+#displayRoot {
+  overflow: hidden;
+}
+
+.main,
+.board,
+.display-board {
+  overflow: hidden;
+}
+
+/* Global card polish */
+.card,
+.apb-card,
+.profile-card,
+.announce-card,
+.news-card,
+.program-card,
+.service-card,
+.contact-card {
+  border-radius: 18px !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08) !important;
+  border: 1px solid rgba(0, 91, 63, .10) !important;
+  background: rgba(255,255,255,.94) !important;
+  overflow: hidden;
+}
+
+/* Ribbon premium green-gold */
+.card-ribbon,
+.card-ribbon.small {
+  background: linear-gradient(135deg, var(--premium-green-dark), var(--premium-green)) !important;
+  color: #fff !important;
+  border-radius: 0 0 26px 0 !important;
+  box-shadow: inset -4px 0 0 rgba(201,154,46,.18);
+  letter-spacing: .02em;
+}
+.card-ribbon::after,
+.card-ribbon.small::after {
+  border-left-color: var(--premium-gold) !important;
+}
+
+/* Header similar to reference: clean white panel with green top feel */
+.header,
+.top-header,
+.hero-header {
+  border-radius: 0 0 34px 34px !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.08) !important;
+  overflow: hidden;
+}
+
+.villageName,
+#villageName {
+  color: var(--premium-green-dark) !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 3px rgba(255,255,255,.75);
+}
+
+#regionText,
+#sloganText {
+  color: #22382f !important;
+}
+#sloganText {
+  color: #9c6a08 !important;
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* Clock/weather card emphasis */
+.clock-card,
+.time-weather-card,
+.header-clock,
+#clockBox {
+  border-radius: 20px !important;
+  border: 1px solid rgba(201,154,46,.30) !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.10) !important;
+}
+#clockText,
+.clock-time {
+  color: var(--premium-green-dark) !important;
+  font-weight: 900 !important;
+}
+
+/* Compact APB and content scaling */
+.apb-card {
+  min-height: 0 !important;
+}
+.apb-card .apb-total,
+.apb-card .apb-detail,
+.apb-card .apb-chart {
+  transform-origin: center;
+}
+.apb-card .apb-title,
+.apb-card strong {
+  letter-spacing: .01em;
+}
+
+/* Profile should read like compact statistic list */
+.profile-card {
+  min-height: 0 !important;
+}
+.profile-card .profile-row,
+.profile-card .profile-item {
+  border-bottom: 1px solid rgba(0, 91, 63, .10);
+}
+.profile-card .profile-row:last-child,
+.profile-card .profile-item:last-child {
+  border-bottom: none;
+}
+
+/* News/program/service compact alignment */
+.news-card,
+.program-card,
+.service-card,
+.announce-card {
+  min-height: 0 !important;
+}
+.program-card {
+  overflow: hidden;
+}
+.program-card img,
+.program-icon,
+.service-card img,
+.service-icon {
+  object-fit: contain;
+}
+
+.service-card .service-footer,
+.service-footer {
+  background: linear-gradient(135deg, var(--premium-red), #ef1d1d) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Contact bar: horizontal and QR safe */
+.contact-card,
+.contact-section,
+.contact-bar {
+  overflow: hidden !important;
+}
+.qr-box {
+  align-self: center !important;
+  justify-self: center !important;
+  max-height: 92px !important;
+  overflow: hidden !important;
+}
+.qr-canvas,
+#qrCanvas {
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px !important;
+  min-height: 72px !important;
+}
+#qrText {
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+}
+
+/* Footer safe area: not too close to edge */
+.footer {
+  border-radius: 24px 24px 0 0 !important;
+  background: linear-gradient(135deg, var(--premium-green-dark), var(--premium-green)) !important;
+  min-height: 58px !important;
+  padding-bottom: 8px !important;
+  box-sizing: border-box !important;
+}
+.footer-title {
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.94) !important;
+  color: var(--premium-green-dark) !important;
+  font-size: 24px !important;
+  line-height: 1.15 !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.ticker-wrap {
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.92) !important;
+  min-height: 34px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.running-text {
+  font-weight: 750 !important;
+  color: #17382d !important;
+  will-change: transform;
+}
+.connection-status {
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.94) !important;
+  color: var(--premium-green-dark) !important;
+  font-size: 24px !important;
+  line-height: 1.15 !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Prevent right column clipping */
+.announce-card,
+.service-card {
+  padding-bottom: 8px !important;
+}
+.announce-card * ,
+.service-card * {
+  max-width: 100%;
+}
+
+/* BMKG popup compact final override */
+.earthquake-popup {
+  max-width: min(720px, 74vw) !important;
+  max-height: 74vh !important;
+}
+
+/* 1920x1080 fine tuning if class names are present */
+@media (min-width: 1200px) {
+  .card-ribbon,
+  .card-ribbon.small {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+  }
+
+  .program-card .program-item,
+  .service-card .service-item {
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Small-height safe mode */
+@media (max-height: 650px) {
+  .card,
+  .apb-card,
+  .profile-card,
+  .announce-card,
+  .news-card,
+  .program-card,
+  .service-card,
+  .contact-card {
+    border-radius: 14px !important;
+  }
+  .footer {
+    min-height: 52px !important;
+  }
+  .earthquake-popup {
+    max-height: 70vh !important;
+  }
+}
+

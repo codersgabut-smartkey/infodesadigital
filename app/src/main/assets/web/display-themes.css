@@ -1,0 +1,779 @@
+/* Distinct visual themes final override
+   Reason: previous premium green-gold patch was global, so Default Bersih looked the same.
+   These body-scoped rules intentionally override premium globals. */
+
+/* PREMIUM: keep the premium green-gold reference */
+body.theme-premium-green-gold {
+  --theme-accent: #005b3f;
+  --theme-accent-dark: #003f2d;
+  --theme-accent-rgb: 0, 91, 63;
+}
+body.theme-premium-green-gold .card-ribbon,
+body.theme-premium-green-gold .card-ribbon.small,
+body.theme-premium-green-gold .footer {
+  background: linear-gradient(135deg, #003f2d, #005b3f) !important;
+}
+body.theme-premium-green-gold .footer-title {
+  background: rgba(255,255,255,.94) !important;
+  color: #003f2d !important;
+}
+body.theme-premium-green-gold .service-footer {
+  background: linear-gradient(135deg, #d90000, #ef1d1d) !important;
+}
+body.theme-premium-green-gold #villageName,
+body.theme-premium-green-gold .villageName,
+body.theme-premium-green-gold #clockText,
+body.theme-premium-green-gold .clock-time {
+  color: #003f2d !important;
+}
+body.theme-premium-green-gold #sloganText {
+  color: #9c6a08 !important;
+}
+
+/* DEFAULT BERSIH: neutral, cleaner, no green-gold dominance */
+body.theme-default-clean {
+  --premium-green: #334155;
+  --premium-green-dark: #1e293b;
+  --premium-gold: #64748b;
+  --premium-red: #2563eb;
+  --theme-accent: #475569;
+  --theme-accent-dark: #1e293b;
+  --theme-accent-rgb: 71, 85, 105;
+}
+body.theme-default-clean .card,
+body.theme-default-clean .apb-card,
+body.theme-default-clean .profile-card,
+body.theme-default-clean .announce-card,
+body.theme-default-clean .news-card,
+body.theme-default-clean .program-card,
+body.theme-default-clean .service-card,
+body.theme-default-clean .contact-card {
+  background: rgba(255,255,255,.96) !important;
+  border: 1px solid rgba(100,116,139,.18) !important;
+  box-shadow: 0 4px 10px rgba(15,23,42,.07) !important;
+}
+body.theme-default-clean .card-ribbon,
+body.theme-default-clean .card-ribbon.small {
+  background: linear-gradient(135deg, #475569, #64748b) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+body.theme-default-clean .card-ribbon::after,
+body.theme-default-clean .card-ribbon.small::after {
+  border-left-color: #cbd5e1 !important;
+}
+body.theme-default-clean .footer {
+  background: linear-gradient(135deg, #1e293b, #475569) !important;
+}
+body.theme-default-clean .footer-title {
+  background: rgba(255,255,255,.94) !important;
+  color: #1e293b !important;
+}
+body.theme-default-clean .ticker-wrap {
+  background: rgba(255,255,255,.94) !important;
+}
+body.theme-default-clean .running-text {
+  color: #1e293b !important;
+}
+body.theme-default-clean .connection-status {
+  color: #1e293b !important;
+}
+body.theme-default-clean .service-footer {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+}
+body.theme-default-clean #villageName,
+body.theme-default-clean .villageName,
+body.theme-default-clean #clockText,
+body.theme-default-clean .clock-time {
+  color: #1e293b !important;
+}
+body.theme-default-clean #sloganText {
+  color: #475569 !important;
+}
+body.theme-default-clean .clock-card,
+body.theme-default-clean .time-weather-card,
+body.theme-default-clean .header-clock,
+body.theme-default-clean #clockBox {
+  border: 1px solid rgba(100,116,139,.22) !important;
+  box-shadow: 0 4px 12px rgba(15,23,42,.08) !important;
+}
+
+/* MERAH PUTIH: explicit national red-white visual */
+body.theme-red-white {
+  --premium-green: #d90000;
+  --premium-green-dark: #9f0000;
+  --premium-gold: #ffffff;
+  --premium-red: #d90000;
+  --theme-accent: #d90000;
+  --theme-accent-dark: #9f0000;
+  --theme-accent-rgb: 217, 0, 0;
+}
+body.theme-red-white .card,
+body.theme-red-white .apb-card,
+body.theme-red-white .profile-card,
+body.theme-red-white .announce-card,
+body.theme-red-white .news-card,
+body.theme-red-white .program-card,
+body.theme-red-white .service-card,
+body.theme-red-white .contact-card {
+  background: rgba(255,255,255,.96) !important;
+  border: 1px solid rgba(217,0,0,.16) !important;
+  box-shadow: 0 5px 14px rgba(120,0,0,.08) !important;
+}
+body.theme-red-white .card-ribbon,
+body.theme-red-white .card-ribbon.small {
+  background: linear-gradient(135deg, #9f0000, #d90000) !important;
+  color: #ffffff !important;
+  box-shadow: inset -4px 0 0 rgba(255,255,255,.14) !important;
+}
+body.theme-red-white .card-ribbon::after,
+body.theme-red-white .card-ribbon.small::after {
+  border-left-color: #ffffff !important;
+}
+body.theme-red-white .footer {
+  background: linear-gradient(135deg, #9f0000, #d90000) !important;
+}
+body.theme-red-white .footer-title {
+  background: rgba(255,255,255,.94) !important;
+  color: #9f0000 !important;
+}
+body.theme-red-white .service-footer {
+  background: linear-gradient(135deg, #9f0000, #d90000) !important;
+}
+body.theme-red-white #villageName,
+body.theme-red-white .villageName,
+body.theme-red-white #clockText,
+body.theme-red-white .clock-time {
+  color: #9f0000 !important;
+}
+body.theme-red-white #sloganText {
+  color: #d90000 !important;
+}
+
+/* Contact card cleanup: compact, theme-aware, TV-safe */
+.contact-card {
+  padding-top: 51px !important;
+  padding-left: 16px !important;
+  padding-right: 14px !important;
+  padding-bottom: 10px !important;
+}
+.contact-card .card-ribbon.small {
+  min-width: 230px !important;
+}
+.contact-grid {
+  height: 100% !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 86px !important;
+  gap: 10px !important;
+  align-items: stretch !important;
+  padding-top: 0 !important;
+}
+.contact-left,
+.contact-middle {
+  min-width: 0 !important;
+  display: grid !important;
+  gap: 5px !important;
+  padding-top: 0 !important;
+  align-content: stretch !important;
+  justify-content: stretch !important;
+  font-size: 13px !important;
+  line-height: 1.08 !important;
+}
+.contact-left,
+.contact-middle {
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+}
+.contact-item {
+  min-height: 0 !important;
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: 26px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 5px 8px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(var(--theme-accent-rgb, 0, 91, 63), .14) !important;
+  background: rgba(var(--theme-accent-rgb, 0, 91, 63), .045) !important;
+  color: #111 !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  box-shadow: none !important;
+}
+.contact-icon {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 9px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: linear-gradient(135deg, var(--theme-accent-dark, var(--premium-green-dark, #003f2d)), var(--theme-accent, var(--premium-green, #005b3f))) !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  font-weight: 900 !important;
+  letter-spacing: -.02em !important;
+  flex: 0 0 auto !important;
+}
+.contact-copy {
+  min-width: 0 !important;
+  display: block !important;
+  overflow: hidden !important;
+}
+.contact-label {
+  display: block !important;
+  margin-bottom: 2px !important;
+  font-size: 9px !important;
+  line-height: 1 !important;
+  font-weight: 900 !important;
+  letter-spacing: .05em !important;
+  text-transform: uppercase !important;
+  color: var(--theme-accent-dark, var(--premium-green-dark, #003f2d)) !important;
+  opacity: .78 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.contact-copy strong {
+  display: block !important;
+  font-size: 13px !important;
+  line-height: 1.08 !important;
+  font-weight: 900 !important;
+  color: #111 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.contact-phone .contact-copy strong,
+.contact-social .contact-copy strong {
+  font-size: 12px !important;
+}
+.contact-card .qr-box {
+  width: 86px !important;
+  min-width: 86px !important;
+  max-height: none !important;
+  transform: none !important;
+  align-self: center !important;
+  justify-self: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+}
+.contact-card .qr-canvas,
+.contact-card #qrCanvas {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  min-height: 64px !important;
+  padding: 3px !important;
+  border: 2px solid var(--theme-accent, var(--premium-green, #005b3f)) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: 0 2px 5px rgba(0,0,0,.08) !important;
+}
+.contact-card #qrText {
+  max-width: 86px !important;
+  margin-top: 3px !important;
+  font-size: 9px !important;
+  line-height: 1.05 !important;
+  font-weight: 900 !important;
+  color: var(--theme-accent-dark, var(--premium-green-dark, #003f2d)) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+/* Program Unggulan: pastikan tidak ada strip/accent melebar di bawah card. */
+.program-list.program-animate .program-item::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Village name effect: subtle, theme-aware, TV-safe */
+#villageName,
+.villageName {
+  text-shadow:
+    0 2px 4px rgba(0,0,0,.26),
+    0 0 10px rgba(var(--theme-accent-rgb, 0, 91, 63), .18),
+    0 1px 0 rgba(255,255,255,.55) !important;
+  transform-origin: left center;
+}
+
+#villageName.village-name-animate,
+.villageName.village-name-animate {
+  animation: villageNameSoftIn .72s cubic-bezier(.18,.84,.28,1) both;
+}
+
+body.motion-lite #villageName.village-name-animate,
+body.motion-lite .villageName.village-name-animate {
+  animation-duration: .38s;
+}
+
+body.motion-off #villageName.village-name-animate,
+body.motion-off .villageName.village-name-animate {
+  animation: none !important;
+}
+
+@keyframes villageNameSoftIn {
+  0% {
+    opacity: .72;
+    transform: translateY(10px) scale(.985);
+    text-shadow:
+      0 1px 3px rgba(0,0,0,.22),
+      0 0 0 rgba(var(--theme-accent-rgb, 0, 91, 63), 0);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(0) scale(1.006);
+    text-shadow:
+      0 3px 6px rgba(0,0,0,.28),
+      0 0 14px rgba(var(--theme-accent-rgb, 0, 91, 63), .23),
+      0 1px 0 rgba(255,255,255,.58);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    text-shadow:
+      0 2px 4px rgba(0,0,0,.26),
+      0 0 10px rgba(var(--theme-accent-rgb, 0, 91, 63), .18),
+      0 1px 0 rgba(255,255,255,.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #villageName.village-name-animate,
+  .villageName.village-name-animate {
+    animation: none !important;
+  }
+}
+
+/* Clock card: jam utama tanpa ikon agar area waktu lebih bersih. */
+.clock-weather-card {
+  width: 760px;
+  padding: 16px 28px !important;
+  gap: 12px !important;
+}
+.clock-weather-card .clock-area {
+  order: 0;
+  min-width: 318px !important;
+  flex: 0 0 318px !important;
+  margin-left: 4px;
+  align-items: flex-start !important;
+}
+.clock-weather-card .clock-text {
+  justify-content: start !important;
+  text-align: left !important;
+  font-size: 62px !important;
+  line-height: .96 !important;
+  letter-spacing: .4px !important;
+}
+.clock-weather-card .date-text {
+  text-align: left !important;
+  padding-right: 0 !important;
+}
+.clock-weather-card .vertical-line {
+  order: 0;
+  margin: 0 14px 0 6px;
+}
+.clock-weather-card .weather-icon {
+  order: 0;
+  flex: 0 0 66px;
+  width: 66px;
+  text-align: center;
+}
+.clock-weather-card .weather-area {
+  order: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+
+
+/* Profil Wilayah: banyak data ditampilkan bergantian, naik ke atas lalu tenggelam.
+   Hanya opacity/transform agar tetap aman untuk TV Box RAM 2GB. */
+.profile-list {
+  position: relative;
+  overflow: hidden;
+}
+.profile-flow-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+.profile-list.profile-flow-animate .profile-flow-item {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: profileFlowUpFade 4.9s ease-in-out both;
+  animation-delay: calc(var(--profile-delay, 0) * 120ms);
+}
+.profile-content {
+  min-width: 0;
+}
+
+/* Profil Wilayah: teks administratif disamakan dengan gaya card lain agar nama wilayah panjang tetap rapi. */
+.profile-card .profile-label {
+  font-size: 15px !important;
+  line-height: 1.12 !important;
+  font-weight: 800 !important;
+  color: #33443d !important;
+  letter-spacing: .01em;
+}
+.profile-card .profile-value {
+  font-size: 30px !important;
+  line-height: 1.06 !important;
+  font-weight: 900 !important;
+  letter-spacing: .01em;
+}
+.profile-card .profile-value-textual {
+  font-size: 24px !important;
+  line-height: 1.14 !important;
+  font-weight: 850 !important;
+  color: #17251f !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.profile-card .profile-value small,
+.profile-card .profile-value-textual small {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+.profile-empty {
+  align-self: center;
+  justify-self: center;
+}
+@keyframes profileFlowUpFade {
+  0% { opacity: 0; transform: translateY(18px); }
+  14%, 100% { opacity: 1; transform: translateY(0); }
+}
+body.motion-lite .profile-list.profile-flow-animate .profile-flow-item {
+  animation-duration: 5.2s;
+  animation-delay: calc(var(--profile-delay, 0) * 70ms);
+}
+body.motion-off .profile-list.profile-flow-animate .profile-flow-item {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-list.profile-flow-animate .profile-flow-item {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* Batas visual agar menu tetap rapi: Program 4 item, Layanan 6 item. */
+.program-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.service-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+
+/* GEMPA FULLSCREEN FINAL OVERRIDE
+   Tujuan: popup gempa menutup hampir seluruh layar TV agar terbaca jelas dari jauh.
+   Override ini sengaja diletakkan paling akhir untuk menimpa compact safeguard lama. */
+.earthquake-popup {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 1760px !important;
+  max-width: calc(100% - 96px) !important;
+  min-height: 820px !important;
+  max-height: calc(100% - 96px) !important;
+  padding: 52px 60px !important;
+  border-radius: 54px !important;
+  z-index: 40 !important;
+  overflow: hidden !important;
+  color: #fff !important;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255,255,255,.20), transparent 30%),
+    linear-gradient(135deg, rgba(107,0,0,.99) 0%, rgba(198,0,0,.98) 48%, rgba(255,116,0,.98) 100%) !important;
+  border: 5px solid rgba(255,255,255,.70) !important;
+  box-shadow: 0 34px 90px rgba(0,0,0,.42), inset 0 0 0 2px rgba(255,255,255,.16) !important;
+  transform: translate(-50%, -50%) scale(.965) !important;
+  text-shadow: 0 3px 8px rgba(0,0,0,.38) !important;
+}
+.earthquake-popup.is-visible {
+  opacity: 1 !important;
+  transform: translate(-50%, -50%) scale(1) !important;
+}
+.earthquake-full-shell {
+  height: 100%;
+  min-height: 716px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+}
+.earthquake-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.earthquake-badge,
+.earthquake-live {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 68px;
+  padding: 14px 30px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.23);
+  border: 2px solid rgba(255,255,255,.34);
+  font-size: 32px;
+  line-height: 1.05;
+  font-weight: 1000;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.earthquake-live {
+  background: rgba(0,0,0,.18);
+  font-size: 28px;
+}
+.earthquake-main-row {
+  display: grid;
+  grid-template-columns: 480px 1fr;
+  gap: 30px;
+  align-items: stretch;
+}
+.earthquake-magnitude-card,
+.earthquake-location-card {
+  border-radius: 38px;
+  background: rgba(255,255,255,.18);
+  border: 2px solid rgba(255,255,255,.28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+  padding: 34px 38px;
+}
+.earthquake-magnitude-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.earthquake-magnitude-card span,
+.earthquake-location-card span {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 29px;
+  line-height: 1.05;
+  font-weight: 950;
+  letter-spacing: .09em;
+  opacity: .92;
+}
+.earthquake-magnitude-card strong {
+  display: block;
+  font-size: 134px;
+  line-height: .86;
+  font-weight: 1000;
+  white-space: nowrap;
+}
+.earthquake-location-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.earthquake-location-card strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 62px;
+  line-height: 1.06;
+  font-weight: 1000;
+}
+.earthquake-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.earthquake-info-grid div {
+  min-height: 124px;
+  padding: 20px 24px;
+  border-radius: 28px;
+  background: rgba(255,255,255,.18);
+  border: 2px solid rgba(255,255,255,.25);
+}
+.earthquake-info-grid span {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 23px;
+  line-height: 1.05;
+  font-weight: 950;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  opacity: .88;
+}
+.earthquake-info-grid strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 34px;
+  line-height: 1.12;
+  font-weight: 1000;
+}
+.earthquake-bottom-note {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 28px;
+  border-radius: 28px;
+  background: rgba(0,0,0,.20);
+  border: 2px solid rgba(255,255,255,.22);
+}
+.earthquake-bottom-note strong {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 1000;
+}
+.earthquake-bottom-note span {
+  font-size: 28px;
+  line-height: 1.18;
+  font-weight: 850;
+}
+@media (max-width: 1100px), (max-height: 720px) {
+  .earthquake-popup {
+    width: calc(100% - 42px) !important;
+    max-width: calc(100% - 42px) !important;
+    min-height: 0 !important;
+    max-height: calc(100% - 42px) !important;
+    padding: 26px 28px !important;
+    border-radius: 34px !important;
+  }
+  .earthquake-full-shell { min-height: 0; gap: 14px; }
+  .earthquake-topline { gap: 12px; }
+  .earthquake-badge, .earthquake-live { min-height: 48px; padding: 10px 16px; font-size: clamp(16px, 2.5vw, 24px); }
+  .earthquake-main-row { grid-template-columns: 1fr; gap: 14px; }
+  .earthquake-magnitude-card, .earthquake-location-card { padding: 18px 20px; border-radius: 24px; }
+  .earthquake-magnitude-card strong { font-size: clamp(54px, 12vw, 96px); }
+  .earthquake-location-card strong { font-size: clamp(28px, 5vw, 52px); -webkit-line-clamp: 2; }
+  .earthquake-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .earthquake-info-grid div { min-height: 76px; padding: 12px 14px; border-radius: 18px; }
+  .earthquake-info-grid span { font-size: clamp(12px, 2vw, 18px); }
+  .earthquake-info-grid strong { font-size: clamp(16px, 2.8vw, 26px); }
+  .earthquake-bottom-note { grid-template-columns: 1fr; gap: 5px; padding: 12px 15px; border-radius: 18px; }
+  .earthquake-bottom-note strong { font-size: clamp(16px, 2.6vw, 24px); }
+  .earthquake-bottom-note span { font-size: clamp(14px, 2.2vw, 20px); }
+}
+
+
+/* GEMPA POPUP TEXT SCALE + 30S DEFAULT UI ADJUSTMENT
+   Memperbesar teks isi dan menyesuaikan tinggi card tanpa mengubah logika popup. */
+.earthquake-popup {
+  min-height: 880px !important;
+  padding: 56px 64px !important;
+}
+.earthquake-full-shell {
+  min-height: 768px !important;
+  gap: 28px !important;
+}
+.earthquake-badge,
+.earthquake-live {
+  min-height: 76px !important;
+  padding: 16px 34px !important;
+  font-size: 35px !important;
+}
+.earthquake-live {
+  font-size: 31px !important;
+}
+.earthquake-main-row {
+  grid-template-columns: 520px 1fr !important;
+  gap: 32px !important;
+  min-height: 286px !important;
+}
+.earthquake-magnitude-card,
+.earthquake-location-card {
+  min-height: 286px !important;
+  padding: 38px 42px !important;
+}
+.earthquake-magnitude-card span,
+.earthquake-location-card span {
+  font-size: 34px !important;
+  margin-bottom: 18px !important;
+}
+.earthquake-magnitude-card strong {
+  font-size: 154px !important;
+}
+.earthquake-location-card strong {
+  font-size: 72px !important;
+  line-height: 1.04 !important;
+}
+.earthquake-info-grid {
+  gap: 20px !important;
+}
+.earthquake-info-grid div {
+  min-height: 148px !important;
+  padding: 24px 28px !important;
+  border-radius: 31px !important;
+}
+.earthquake-info-grid span {
+  font-size: 28px !important;
+  margin-bottom: 12px !important;
+}
+.earthquake-info-grid strong {
+  font-size: 42px !important;
+  line-height: 1.08 !important;
+}
+.earthquake-bottom-note {
+  min-height: 92px !important;
+  padding: 24px 32px !important;
+  grid-template-columns: 470px 1fr !important;
+}
+.earthquake-bottom-note strong {
+  font-size: 36px !important;
+}
+.earthquake-bottom-note span {
+  font-size: 32px !important;
+  line-height: 1.16 !important;
+}
+@media (max-width: 1100px), (max-height: 720px) {
+  .earthquake-popup {
+    min-height: 0 !important;
+    padding: 26px 28px !important;
+  }
+  .earthquake-full-shell { min-height: 0 !important; gap: 14px !important; }
+  .earthquake-badge,
+  .earthquake-live { min-height: 50px !important; font-size: clamp(17px, 2.6vw, 25px) !important; padding: 10px 16px !important; }
+  .earthquake-main-row { grid-template-columns: 1fr !important; min-height: 0 !important; gap: 14px !important; }
+  .earthquake-magnitude-card,
+  .earthquake-location-card { min-height: 0 !important; padding: 18px 20px !important; }
+  .earthquake-magnitude-card span,
+  .earthquake-location-card span { font-size: clamp(16px, 2.6vw, 25px) !important; margin-bottom: 8px !important; }
+  .earthquake-magnitude-card strong { font-size: clamp(62px, 13vw, 104px) !important; }
+  .earthquake-location-card strong { font-size: clamp(32px, 5.6vw, 58px) !important; -webkit-line-clamp: 2; }
+  .earthquake-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .earthquake-info-grid div { min-height: 84px !important; padding: 13px 15px !important; border-radius: 18px !important; }
+  .earthquake-info-grid span { font-size: clamp(13px, 2.2vw, 19px) !important; margin-bottom: 5px !important; }
+  .earthquake-info-grid strong { font-size: clamp(17px, 3vw, 28px) !important; line-height: 1.12 !important; }
+  .earthquake-bottom-note { min-height: 0 !important; grid-template-columns: 1fr !important; padding: 12px 15px !important; }
+  .earthquake-bottom-note strong { font-size: clamp(17px, 2.8vw, 25px) !important; }
+  .earthquake-bottom-note span { font-size: clamp(15px, 2.4vw, 21px) !important; }
+}
+
+
+/* Local icon refresh: all UI/menu icons are image assets stored in /assets/icons. */
+.weather-icon { display: flex; align-items: center; justify-content: center; }
+.weather-icon img { width: 72px; height: 72px; object-fit: contain; display: block; }
+.clock-weather-card .weather-icon img { width: 66px; height: 66px; }
+.total-icon { background: transparent !important; border-radius: 0 !important; }
+.total-icon img { width: 62px; height: 62px; object-fit: contain; display: block; }
+.contact-icon { background: transparent !important; border-radius: 0 !important; padding: 0 !important; }
+.contact-icon img { width: 26px !important; height: 26px !important; object-fit: contain !important; display: block !important; }
+.ip-qr-close img { width: 26px; height: 26px; object-fit: contain; display: block; }
+.profile-icon .fallback-icon,
+.program-icon .program-fallback,
+.service-icon .service-fallback { display: none !important; }
+.logo-badge.has-image { border-color: var(--theme-accent, #b80000); background: #fff; }
+
+
+/* Popup name precise autofit: ukuran nama dihitung dari lebar card nyata. */
+.popup-name-fit,
+.popup-title-fit {
+  max-width: 100%;
+  transform-origin: center center;
+  will-change: font-size, transform;
+}

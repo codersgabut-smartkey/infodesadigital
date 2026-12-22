@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Info Desa Digital</title>
+  <link rel="stylesheet" href="/assets/dashboard.css?v=__ASSET_VERSION__">
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card" autocomplete="off">
+      <strong>Login Admin Desa</strong>
+      <p>Masukkan PIN untuk mengubah data papan informasi.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="PIN Admin" autofocus>
+      <button class="primary" type="submit">Masuk Dashboard</button>
+      <span id="loginMessage" class="login-message"></span>
+    </form>
+  </section>
+
+  <aside class="sidebar locked" id="sidebar">
+    <div class="brand">
+      <strong>Info Desa Digital</strong>
+      <span id="serverUrl">Local Server</span>
+    </div>
+    <nav id="menuList"></nav>
+  </aside>
+
+  <main class="main locked" id="mainApp">
+    <header class="topbar">
+      <div>
+        <h1>Info Desa Digital</h1>
+        <p id="topbarDescription">Data lokal. Simpan perubahan sebelum pindah perangkat.</p>
+      </div>
+      <div class="actions">
+        <span id="statusBadge" class="status-badge">Memuat...</span>
+        <span id="dirtyBadge" class="status-badge clean">Tersimpan</span>
+        <button id="saveAllBtn" class="primary">Simpan Semua</button>
+      </div>
+    </header>
+
+    <section id="content" class="content"></section>
+</main>
+
+  <div id="toast" class="toast"></div>
+  <script src="/assets/dashboard-core.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/dashboard-apb.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/dashboard-form-helpers.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/dashboard-list-editor.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/dashboard-collectors.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/dashboard-regions.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/dashboard-render-sections.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/dashboard-media.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/dashboard-actions.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/dashboard.js?v=__ASSET_VERSION__"></script>
+</body>
+</html>

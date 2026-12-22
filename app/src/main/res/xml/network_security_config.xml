@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Dashboard berjalan lewat HTTP lokal: http://IP-TV:8080.
+         Android 9+ memblokir cleartext jika tidak diizinkan. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
