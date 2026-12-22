@@ -69,7 +69,7 @@ function renderSystem() {
   display.visualThemeName = visualThemeName(display.visualTheme);
   const pinHelp = x.mustChangePin ? '<div class="warning-note">Ganti PIN default minimal 6 digit angka.</div>' : '';
 
-  return panel('Sistem & Keamanan', 'Pengaturan aplikasi, keamanan, tema visual, diagnosa server, dan update APK.', `${pinHelp}
+  return panel('Sistem, Keamanan & Update', 'Pengaturan aplikasi, keamanan, tema visual, diagnosa server, dan update APK.', `${pinHelp}
   <div class="grid two">
     ${field('deviceName', 'Nama Perangkat', x.deviceName || 'Papan Informasi Desa')}
     ${field('adminPin', 'PIN Admin Baru', '', 'password')}

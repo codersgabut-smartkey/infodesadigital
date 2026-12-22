@@ -545,6 +545,44 @@ button.small {
   .rows { grid-template-columns: 1fr; }
 }
 
+.pin-input-wrap {
+  position: relative;
+}
+
+.pin-toggle-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.topbar-link-btn,
+.topbar-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.topbar-logout-btn {
+  border-color: #fecaca;
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
 @media (max-width: 768px) {
   .mobile-menu-toggle {
     display: inline-flex;

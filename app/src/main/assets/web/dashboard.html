@@ -20,6 +20,7 @@
       <p>Masukkan PIN untuk mengelola data papan informasi digital.</p>
       <div class="pin-input-wrap">
         <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="PIN Admin" autofocus autocomplete="current-password">
+        <button id="togglePinBtn" type="button" class="pin-toggle-btn" aria-label="Tampilkan PIN" title="Tampilkan / sembunyikan PIN">Lihat</button>
       </div>
       <button class="primary" type="submit">
         <span>Masuk Dashboard</span>
@@ -73,6 +74,8 @@
           <span class="dirty-dot"></span>
           <span class="dirty-text">Tersimpan</span>
         </span>
+        <a href="/display" target="_blank" rel="noopener noreferrer" class="secondary topbar-link-btn" title="Buka pratinjau layar TV di tab baru">Lihat TV</a>
+        <button id="logoutBtn" type="button" class="secondary topbar-logout-btn" title="Keluar dari sesi admin">Keluar</button>
         <button id="saveAllBtn" class="primary save-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;">
             <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>

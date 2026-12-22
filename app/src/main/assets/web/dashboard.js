@@ -39,7 +39,7 @@ const menuGroups = [
     title: 'Informasi Alam',
     items: [
       { name: 'Cuaca & Gempa', icon: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
-      { name: 'Sistem & Keamanan', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z' }
+      { name: 'Sistem, Keamanan & Update', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z' }
     ]
   }
 ];
@@ -58,7 +58,7 @@ const menuMeta = {
   'Teks Berjalan': 'Atur tulisan yang berjalan di bagian bawah layar informasi beserta kecepatannya.',
   'Pesan & Foto Aparatur': 'Tampilkan pesan pimpinan wilayah dan perkenalkan daftar aparatur desa melalui foto.',
   'Cuaca & Gempa': 'Pantau informasi cuaca terkini dan peringatan dini gempa bumi langsung dari data BMKG.',
-  'Sistem & Keamanan': 'Atur PIN admin, durasi tampilan layar, tema warna, cadangan data (backup), dan update aplikasi TV.'
+  'Sistem, Keamanan & Update': 'Atur PIN admin, durasi tampilan layar, tema warna, cadangan data (backup), dan update aplikasi TV.'
 };
 let state = null;
 let activeMenu = menus[0];
@@ -75,13 +75,13 @@ function isPinLocked() {
   return state?.system?.mustChangePin === true;
 }
 function ensurePinUnlockMenu() {
-  if (isPinLocked() && activeMenu !== 'Sistem & Keamanan') activeMenu = 'Sistem & Keamanan';
+  if (isPinLocked() && activeMenu !== 'Sistem, Keamanan & Update') activeMenu = 'Sistem, Keamanan & Update';
 }
 function validatePinUnlockBeforeSave() {
   if (!isPinLocked()) return;
   const pin = val('adminPin').trim();
   if (!/^\d{6,}$/.test(pin) || pin === '1234') {
-    throw new Error('PIN default masih aktif. Isi PIN baru minimal 6 digit angka di menu Sistem & Keamanan sebelum mengubah data lain.');
+    throw new Error('PIN default masih aktif. Isi PIN baru minimal 6 digit angka di menu Sistem, Keamanan & Update sebelum mengubah data lain.');
   }
 }
 
@@ -237,7 +237,7 @@ async function login(pin) {
   hideLogin();
   await loadInitial();
   if (json.mustChangePin) {
-    activeMenu = 'Sistem & Keamanan';
+    activeMenu = 'Sistem, Keamanan & Update';
     renderMenus();
     renderContent();
     toast('PIN default masih aktif. Ganti PIN minimal 6 digit angka.');
@@ -258,7 +258,7 @@ function renderMenus() {
     <div class="menu-section">
       <div class="menu-section-title">${esc(group.title)}</div>
       ${group.items.map(item => {
-        const disabled = locked && item.name !== 'Sistem & Keamanan';
+        const disabled = locked && item.name !== 'Sistem, Keamanan & Update';
         const isActive = item.name === activeMenu;
         let labelName = item.name;
         if (item.name === 'Potensi Desa') {
@@ -398,7 +398,7 @@ function renderContent() {
     'Teks Berjalan': renderFooter,
     'Pesan & Foto Aparatur': renderPopupAdmin,
     'Cuaca & Gempa': renderBmkg,
-    'Sistem & Keamanan': renderSystem
+    'Sistem, Keamanan & Update': renderSystem
   };
   const renderer = rendererMap[activeMenu];
   if (!renderer) {
@@ -412,7 +412,7 @@ function renderContent() {
     $('content').innerHTML = renderer();
     bindDynamicButtons();
     bindDirtyTracking();
-    if (activeMenu === 'Sistem & Keamanan') {
+    if (activeMenu === 'Sistem, Keamanan & Update') {
       refreshStatus();
       if (typeof refreshUpdateInfo === 'function') refreshUpdateInfo();
     }
@@ -457,6 +457,29 @@ function initMobileNavigation() {
 }
 
 $('saveAllBtn').onclick = () => saveAll().then(() => setDashboardDirty(false)).catch(error => toast(error.message || 'Gagal menyimpan.'));
+if ($('logoutBtn')) {
+  $('logoutBtn').onclick = () => {
+    if (dashboardDirty && !confirm('Ada perubahan yang belum disimpan. Tetap keluar dari dashboard?')) return;
+    adminToken = '';
+    sessionStorage.removeItem('desa_admin_token');
+    setDashboardDirty(false);
+    if ($('pinInput')) $('pinInput').value = '';
+    showLogin('Anda telah keluar dari sesi admin.');
+  };
+}
+if ($('togglePinBtn') && $('pinInput')) {
+  $('togglePinBtn').onclick = () => {
+    const input = $('pinInput');
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    $('togglePinBtn').textContent = isHidden ? 'Sembunyi' : 'Lihat';
+  };
+}
+window.addEventListener('beforeunload', event => {
+  if (!dashboardDirty) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
 initMobileNavigation();
 setInterval(refreshStatus, 5000);
 refreshStatus();

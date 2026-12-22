@@ -125,7 +125,7 @@ function bindDynamicButtons() {
   document.querySelectorAll('[data-action]').forEach(btn => btn.onclick = () => handleAction(btn.dataset.action, btn));
   initAutoUploadInputs();
   initLeaderPhotoPreview();
-  if (activeMenu === 'Sistem & Keamanan') bindVisualThemeControl();
+  if (activeMenu === 'Sistem, Keamanan & Update') bindVisualThemeControl();
   if (activeMenu === 'Keuangan APBDesa') bindApbAutoCalc();
   if (activeMenu === 'Identitas Desa' || activeMenu === 'Lokasi Wilayah') {
     initRegionSelector().catch(error => {
@@ -417,7 +417,7 @@ function collectCurrentMenu() {
         showMs: secondsValToMs('earthquakeShowMs', 30000, 7000)
       };
       break;
-    case 'Sistem & Keamanan': {
+    case 'Sistem, Keamanan & Update': {
       state.system = { ...(state.system || {}), deviceName: val('deviceName'), adminPin: val('adminPin') };
       collectSlideIntervalIfVisible();
       const display = ensureDisplaySettings();
