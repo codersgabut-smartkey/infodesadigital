@@ -11,6 +11,7 @@ import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -50,6 +51,8 @@ class MainActivity : Activity() {
         watchdogHandler.postDelayed(watchdogRunnable, 60000)
 
         webView = WebView(this)
+        val activePort = server.boundPort.takeIf { it > 0 } ?: 8080
+        val displayUrl = "http://localhost:$activePort/display"
         webView.webViewClient = object : WebViewClient() {
             override fun onReceivedError(
                 view: WebView?,
@@ -71,6 +74,13 @@ class MainActivity : Activity() {
                 showErrorHtml(view)
             }
 
+            override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                watchdogHandler.postDelayed({
+                    if (!isFinishing && !isDestroyed) recreate()
+                }, 1000)
+                return true
+            }
+
             private fun showErrorHtml(view: WebView?) {
                 val errorHtml = """
                     <html>
@@ -82,14 +92,16 @@ class MainActivity : Activity() {
                             <style>
                                 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
                             </style>
-                            <script>
-                                setTimeout(function() { window.location.reload(); }, 5000);
-                            </script>
                         </div>
                     </body>
                     </html>
                 """.trimIndent()
                 view?.loadDataWithBaseURL(null, errorHtml, "text/html", "UTF-8", null)
+                watchdogHandler.postDelayed({
+                    if (!isFinishing && !isDestroyed) {
+                        view?.loadUrl(displayUrl)
+                    }
+                }, 5000)
             }
         }
         webView.settings.apply {
@@ -107,8 +119,7 @@ class MainActivity : Activity() {
 
         setContentView(webView)
         webView.post { enterImmersiveMode() }
-        val activePort = server.boundPort.takeIf { it > 0 } ?: 8080
-        webView.loadUrl("http://localhost:$activePort/display")
+        webView.loadUrl(displayUrl)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -117,6 +128,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        watchdogHandler.removeCallbacksAndMessages(null)
         localServer?.stop()
         super.onDestroy()
     }

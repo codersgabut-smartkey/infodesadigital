@@ -318,14 +318,16 @@ internal class AppUpdateManager(private val context: Context) {
         val apkUrl = "https://github.com$apkPath"
         val apkName = apkPath.substringAfterLast('/')
 
-        // Optional: extract SHA-256 checksum from release page body if present.
+        // Optional: extract SHA-256 checksum & versionCode from release page body if present.
         val releasePageHtml = try { httpGetHtml(resolvedTagUrl) } catch (_: Exception) { "" }
         val shaMatch = Regex("""SHA-256[^0-9a-fA-F]{0,30}([0-9a-fA-F]{64})""").find(releasePageHtml)
         val sha256 = shaMatch?.groupValues?.getOrNull(1)?.lowercase(Locale.US).orEmpty()
+        val versionCodeMatch = Regex("""versionCode\s*[:= ]\s*(\d+)""", RegexOption.IGNORE_CASE).find(releasePageHtml)
+        val versionCode = versionCodeMatch?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 0L
 
         return JSONObject()
             .put("versionName", cleanVersion.ifBlank { tag })
-            .put("versionCode", 0L)
+            .put("versionCode", versionCode)
             .put("apkName", apkName)
             .put("apkUrl", apkUrl)
             .put("apkSize", 0L)
