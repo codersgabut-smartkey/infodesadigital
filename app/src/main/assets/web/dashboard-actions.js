@@ -260,6 +260,22 @@ async function handleAction(action, sourceButton = null) {
       renderContent();
       toast(json.message || 'Popup sementara dimatikan.');
     }
+    if (action === 'upload-update-apk') {
+      await uploadUpdateApkFile();
+      return;
+    }
+    if (action === 'check-online-update') {
+      await checkOnlineAppUpdate();
+      return;
+    }
+    if (action === 'install-online-update') {
+      await installOnlineAppUpdate();
+      return;
+    }
+    if (action === 'install-pending-apk') {
+      await installPendingAppUpdate();
+      return;
+    }
     await refreshStatus();
   } catch (error) {
     toast(error.message || 'Terjadi kesalahan.');

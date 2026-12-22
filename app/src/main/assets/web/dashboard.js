@@ -340,6 +340,7 @@ function renderContent() {
     bindDynamicButtons();
     bindDirtyTracking();
     if (activeMenu === 'Sistem' || activeMenu === 'Kesehatan Sistem') refreshStatus();
+    if (activeMenu === 'Sistem' && typeof refreshUpdateInfo === 'function') refreshUpdateInfo();
   } catch (error) {
     console.error('Dashboard menu render error:', activeMenu, error);
     $('content').innerHTML = panel('Menu gagal dibuka', 'Ada data atau komponen menu yang belum valid.', `
