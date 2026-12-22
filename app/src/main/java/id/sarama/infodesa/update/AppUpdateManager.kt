@@ -52,7 +52,7 @@ internal class AppUpdateManager(private val context: Context) {
             .put("versionName", versionName)
             .put("versionCode", versionCode)
             .put("canRequestPackageInstalls", canInstall)
-            .put("defaultManifestUrl", DEFAULT_GITHUB_RELEASE_API)
+            .put("defaultManifestUrl", DEFAULT_GITHUB_RELEASE_URL)
             .put("pending", pending)
     }
 
@@ -78,18 +78,22 @@ internal class AppUpdateManager(private val context: Context) {
     }
 
     fun checkOnlineUpdate(rawManifestUrl: String): JSONObject {
-        val urlText = rawManifestUrl.trim().ifBlank { DEFAULT_GITHUB_RELEASE_API }
+        val urlText = rawManifestUrl.trim().ifBlank { DEFAULT_GITHUB_RELEASE_URL }
         requireHttpsUrl(urlText, "URL cek update wajib menggunakan HTTPS.")
-        val raw = httpGetString(urlText)
-        val json = JSONObject(raw)
 
         val currentCode = packageVersionCode(installedPackageInfo())
         val currentName = installedPackageInfo()?.versionName ?: ""
 
-        val parsed = if (json.has("tag_name") && json.has("assets")) {
-            parseGithubReleaseManifest(json)
+        val parsed = if (isDirectGithubReleasesUrl(urlText)) {
+            fetchGithubReleaseDirect(urlText)
         } else {
-            parseCustomJsonManifest(json)
+            val raw = httpGetString(urlText)
+            val json = JSONObject(raw)
+            if (json.has("tag_name") && json.has("assets")) {
+                parseGithubReleaseManifest(json)
+            } else {
+                parseCustomJsonManifest(json)
+            }
         }
 
         val remoteCode = parsed.optLong("versionCode", 0L)
@@ -282,6 +286,115 @@ internal class AppUpdateManager(private val context: Context) {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
     }
 
+    private fun isDirectGithubReleasesUrl(urlText: String): Boolean {
+        return try {
+            val url = URL(urlText)
+            url.host.equals("github.com", ignoreCase = true) &&
+                url.path.contains("/releases", ignoreCase = true)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun fetchGithubReleaseDirect(urlText: String): JSONObject {
+        val cleanUrl = urlText.trimEnd('/')
+        val resolvedTagUrl = resolveFinalUrl(cleanUrl)
+        val tagMatch = Regex("""github\.com/([^/]+/[^/]+)/releases/tag/([^/?#]+)""", RegexOption.IGNORE_CASE)
+            .find(resolvedTagUrl)
+            ?: throw IllegalStateException("Tidak menemukan tag release terbaru dari GitHub Releases.")
+
+        val repoPath = tagMatch.groupValues[1]
+        val tag = tagMatch.groupValues[2]
+        val cleanVersion = tag.removePrefix("v").removePrefix("V")
+
+        // Fetch GitHub's public expanded_assets HTML (no API, no rate limit).
+        val assetsUrl = "https://github.com/$repoPath/releases/expanded_assets/$tag"
+        val assetsHtml = httpGetHtml(assetsUrl)
+        val apkHrefMatch = Regex("""href="(/$repoPath/releases/download/[^"]+\.apk)"""", RegexOption.IGNORE_CASE)
+            .find(assetsHtml)
+            ?: throw IllegalStateException("File .apk tidak ditemukan pada release $tag.")
+
+        val apkPath = apkHrefMatch.groupValues[1]
+        val apkUrl = "https://github.com$apkPath"
+        val apkName = apkPath.substringAfterLast('/')
+
+        // Optional: extract SHA-256 checksum from release page body if present.
+        val releasePageHtml = try { httpGetHtml(resolvedTagUrl) } catch (_: Exception) { "" }
+        val shaMatch = Regex("""SHA-256[^0-9a-fA-F]{0,30}([0-9a-fA-F]{64})""").find(releasePageHtml)
+        val sha256 = shaMatch?.groupValues?.getOrNull(1)?.lowercase(Locale.US).orEmpty()
+
+        return JSONObject()
+            .put("versionName", cleanVersion.ifBlank { tag })
+            .put("versionCode", 0L)
+            .put("apkName", apkName)
+            .put("apkUrl", apkUrl)
+            .put("apkSize", 0L)
+            .put("sha256", sha256)
+            .put("changelog", "Release $tag dari GitHub Releases ($repoPath)")
+            .put("publishedAt", "")
+            .put("releaseUrl", resolvedTagUrl)
+    }
+
+    private fun resolveFinalUrl(urlText: String): String {
+        var currentUrl = urlText
+        repeat(5) {
+            val connection = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "HEAD"
+                connectTimeout = 10_000
+                readTimeout = 12_000
+                useCaches = false
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", "InfoDesaDigital-Updater/1.0")
+            }
+            try {
+                val code = connection.responseCode
+                if (code in 300..399) {
+                    val location = connection.getHeaderField("Location")
+                    if (location.isNullOrBlank()) return currentUrl
+                    currentUrl = URL(URL(currentUrl), location).toString()
+                    requireHttpsUrl(currentUrl, "Redirect URL release wajib HTTPS.")
+                    return@repeat
+                }
+                return currentUrl
+            } finally {
+                connection.disconnect()
+            }
+        }
+        return currentUrl
+    }
+
+    private fun httpGetHtml(urlText: String): String {
+        var currentUrl = urlText
+        repeat(4) {
+            val connection = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 10_000
+                readTimeout = 15_000
+                useCaches = false
+                instanceFollowRedirects = false
+                setRequestProperty("Accept", "text/html,application/xhtml+xml")
+                setRequestProperty("User-Agent", "InfoDesaDigital-Updater/1.0")
+            }
+            try {
+                val code = connection.responseCode
+                if (code in 300..399) {
+                    val location = connection.getHeaderField("Location")
+                    if (location.isNullOrBlank()) throw IllegalStateException("Redirect tanpa Location.")
+                    currentUrl = URL(URL(currentUrl), location).toString()
+                    requireHttpsUrl(currentUrl, "Redirect URL update wajib HTTPS.")
+                    return@repeat
+                }
+                val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+                val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("Server GitHub HTTP $code.")
+                return body
+            } finally {
+                connection.disconnect()
+            }
+        }
+        throw IllegalStateException("Terlalu banyak redirect saat membaca GitHub Releases.")
+    }
+
     private fun parseGithubReleaseManifest(json: JSONObject): JSONObject {
         val tag = json.optString("tag_name", "").trim()
         val cleanVersion = tag.removePrefix("v").removePrefix("V")
@@ -470,6 +583,6 @@ internal class AppUpdateManager(private val context: Context) {
 
     companion object {
         const val MAX_APK_BYTES = 120L * 1024L * 1024L
-        const val DEFAULT_GITHUB_RELEASE_API = "https://api.github.com/repos/codersgabut-smartkey/infodesadigital/releases/latest"
+        const val DEFAULT_GITHUB_RELEASE_URL = "https://github.com/codersgabut-smartkey/infodesadigital/releases/latest"
     }
 }

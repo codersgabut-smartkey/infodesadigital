@@ -700,7 +700,7 @@ function renderSystem() {
     <button id="installPendingApkBtn" class="secondary" data-action="install-pending-apk" style="display:none;">Pasang APK Siap</button>
   </div>
   <div class="grid two" style="margin-top: 10px;">
-    ${field('updateManifestUrl', 'URL Cek Update Online (GitHub Releases / JSON)', '', 'url', 'https://api.github.com/repos/.../releases/latest')}
+    ${field('updateManifestUrl', 'URL Repo GitHub Releases (Tanpa API)', '', 'url', 'https://github.com/codersgabut-smartkey/infodesadigital/releases/latest')}
     ${field('updateExpectedSha256', 'SHA-256 Opsional (Verifikasi Keamanan)', '', 'text', 'Otomatis jika tersedia di manifest')}
   </div>
   <div class="actions" style="margin-top: 8px; align-items: center;">
